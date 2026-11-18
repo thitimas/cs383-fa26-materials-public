@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CS383 — Lecture 12 Unplugged Activity: Be the k-Means Algorithm</title>
+<style>
+  :root {
+    --ink: #1f2430;
+    --muted: #5b6472;
+    --bg: #fafaf8;
+    --card-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    --correct-bg: #e6f6ec; --correct-border: #2f9e56; --correct-text: #1e6b3a;
+    --incorrect-bg: #fdecec; --incorrect-border: #d64545; --incorrect-text: #a3302f;
+    --accent: #2b6cb0;
+    --warm: #d69a1f; --warm-text: #8a6100;
+    --c0: #2b6cb0; --c1: #e07b1a; --c2: #2f9e56;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 32px 20px 80px; background: var(--bg); color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  }
+  header { max-width: 900px; margin: 0 auto 28px; text-align: center; }
+  header h1 { font-size: 26px; margin-bottom: 8px; }
+  header p { color: var(--muted); font-size: 15px; line-height: 1.5; margin: 4px 0; }
+
+  #progressWrap { max-width: 700px; margin: 0 auto 28px; }
+  #progressTrack { display: flex; gap: 6px; margin-bottom: 8px; }
+  .progress-seg { flex: 1; height: 8px; border-radius: 4px; background: #e2e0d8; cursor: pointer; }
+  .progress-seg.done { background: #2f9e56; }
+  .progress-seg.active { background: #f0b93d; }
+  #stageLabel { text-align: center; font-weight: 700; font-size: 15px; color: var(--muted); }
+
+  #app { max-width: 780px; margin: 0 auto 40px; }
+  .panel { background: #fff; border-radius: 16px; box-shadow: var(--card-shadow); padding: 28px 26px 24px; margin-bottom: 20px; }
+  .panel h2 { margin: 0 0 6px; font-size: 21px; }
+  .panel .lede { color: var(--muted); font-size: 15px; line-height: 1.55; margin: 0 0 18px; }
+
+  .controls { display: flex; justify-content: center; gap: 10px; margin: 16px 0; flex-wrap: wrap; }
+  button {
+    font: inherit; font-weight: 700; font-size: 14px; border: none; border-radius: 10px; padding: 10px 16px;
+    cursor: pointer; transition: transform 0.1s; box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+  }
+  button:active { transform: translateY(1px); }
+  button:disabled { opacity: 0.4; cursor: default; }
+  .btn-nav { background: var(--accent); color: #fff; }
+  .btn-nav.back { background: #e2e0d8; color: var(--ink); }
+  .btn-act { background: #fff; border: 2px solid #cfcdc3; color: var(--ink); }
+  .btn-act.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+  .plotwrap { display: flex; justify-content: center; }
+  svg.plot { width: 100%; max-width: 620px; height: auto; background: #fcfcfa; border: 1px solid #e2e0d8; border-radius: 10px; }
+  svg.plot.clickable { cursor: crosshair; }
+  .twoplots { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+  .twoplots > div { flex: 1 1 300px; max-width: 360px; text-align: center; font-size: 13px; font-weight: 700; color: var(--muted); }
+  .twoplots svg.plot { max-width: 360px; }
+
+  .metric-row { display: flex; justify-content: center; gap: 14px; margin-top: 14px; flex-wrap: wrap; }
+  .metric-box { border-radius: 10px; padding: 8px 16px; text-align: center; min-width: 96px; font-weight: 700; background: #f5f4ef; font-size: 13px; color: var(--muted); }
+  .metric-box .n { display: block; font-size: 21px; color: var(--accent); }
+
+  .status { text-align: center; min-height: 24px; margin-top: 10px; font-size: 14px; line-height: 1.5; font-weight: 600; }
+  .status.good { color: var(--correct-text); }
+
+  .quiz { background: #f5f4ef; border-radius: 12px; padding: 16px 18px; margin-top: 18px; }
+  .quiz .q { font-weight: 700; margin-bottom: 10px; }
+  .quiz .options { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+  .quiz .opt { background: #fff; border: 2px solid #e2e0d8; border-radius: 10px; padding: 9px 14px; cursor: pointer; font-weight: 600; font-size: 14px; }
+  .quiz .opt.correct { background: var(--correct-bg); border-color: var(--correct-border); color: var(--correct-text); }
+  .quiz .opt.incorrect { background: var(--incorrect-bg); border-color: var(--incorrect-border); color: var(--incorrect-text); }
+  .quiz .feedback { margin-top: 10px; font-size: 14px; line-height: 1.5; min-height: 20px; }
+  .quiz .feedback.right { color: var(--correct-text); }
+  .quiz .feedback.wrong { color: var(--incorrect-text); }
+
+  .callout { margin-top: 18px; padding: 14px 16px; border-radius: 10px; background: #eef4fb; border-left: 4px solid var(--accent); font-size: 14px; line-height: 1.55; }
+  .callout strong { color: var(--accent); }
+  .callout.warm { background: #fff8e8; border-left-color: var(--warm); }
+  .callout.warm strong { color: var(--warm-text); }
+
+  table.results { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 14px; }
+  table.results th, table.results td { padding: 8px 10px; text-align: center; border-bottom: 1px solid #e2e0d8; }
+  table.results th:first-child, table.results td:first-child { text-align: left; }
+  table.results tr.best td { background: var(--correct-bg); }
+
+  .navrow { display: flex; justify-content: space-between; max-width: 780px; margin: 0 auto; }
+  footer { max-width: 900px; margin: 40px auto 0; text-align: center; color: var(--muted); font-size: 13px; }
+  .recap-list { margin: 0 0 18px; padding-left: 20px; line-height: 1.6; font-size: 14px; }
+  .recap-list li { margin-bottom: 10px; }
+  code { background: #f0efe9; padding: 1px 6px; border-radius: 5px; font-size: 13px; }
+  .legend { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; margin-top: 10px; font-size: 12px; color: var(--muted); }
+  .legend span { display: inline-flex; align-items: center; gap: 5px; }
+  .legend i { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+  .legend i.star { border-radius: 0; clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Be the k-Means Algorithm</h1>
+  <p>Each dot is a made-up NYC neighborhood, placed by the share of its 311 complaints about <b>noise</b> and about <b>parking</b>.<br>
+  You will play the algorithm: place centers, assign dots, move the centers, and repeat.</p>
+  <p style="font-size:13px">All data in this activity is invented for practice.</p>
+</header>
+
+<div id="progressWrap">
+  <div id="progressTrack"></div>
+  <div id="stageLabel"></div>
+</div>
+
+<div id="app"></div>
+<div class="navrow">
+  <button id="backBtn" class="btn-nav back">&larr; Back</button>
+  <button id="nextBtn" class="btn-nav">Next &rarr;</button>
+</div>
+
+<footer>CS383 Data Science &amp; Machine Learning &middot; Lecture 12 &middot; Unplugged activity</footer>
+
+<script>
+/* ---------- seeded random numbers, so everyone sees the same dots ---------- */
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function makeGauss(rng) {
+  return function () {
+    let u = 0, v = 0;
+    while (u === 0) u = rng();
+    while (v === 0) v = rng();
+    return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+  };
+}
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+
+/* ---------- datasets ---------- */
+// Dataset A: 30 neighborhoods in three loose groups (x = % noise complaints, y = % parking complaints).
+const DATA_A = (function () {
+  const rng = mulberry32(383), g = makeGauss(rng), pts = [];
+  const blobs = [ {cx: 30, cy: 8,  sx: 4.0, sy: 2.5, n: 10},     // noise-heavy
+                  {cx: 12, cy: 27, sx: 3.5, sy: 4.5, n: 10},     // parking-heavy
+                  {cx: 19, cy: 14, sx: 3.0, sy: 3.0, n: 10} ];   // in between
+  blobs.forEach(b => { for (let i = 0; i < b.n; i++)
+    pts.push({x: +clamp(b.cx + g() * b.sx, 3, 39).toFixed(1), y: +clamp(b.cy + g() * b.sy, 2, 39).toFixed(1)}); });
+  return pts;
+})();
+
+// Dataset B: 24 neighborhoods; x = % noise complaints (two real groups), y = number of complaints (random, unrelated).
+const DATA_B = (function () {
+  const rng = mulberry32(77), g = makeGauss(rng), pts = [];
+  for (let i = 0; i < 24; i++) {
+    const hi = i % 2 === 0;
+    pts.push({x: +clamp((hi ? 31 : 12) + g() * 3, 4, 40).toFixed(1), y: Math.round(120 + rng() * 680)});
+  }
+  return pts;
+})();
+
+/* ---------- k-means pieces (the same two steps the lecture describes) ---------- */
+const dist2 = (p, c) => (p.x - c.x) ** 2 + (p.y - c.y) ** 2;
+function assignPoints(points, centers) {
+  return points.map(p => { let best = 0, bd = Infinity;
+    centers.forEach((c, j) => { const d = dist2(p, c); if (d < bd) { bd = d; best = j; } });
+    return best; });
+}
+function updateCenters(points, labels, centers) {
+  return centers.map((c, j) => { const m = points.filter((_, i) => labels[i] === j);
+    if (!m.length) return {x: c.x, y: c.y};
+    return {x: m.reduce((s, p) => s + p.x, 0) / m.length, y: m.reduce((s, p) => s + p.y, 0) / m.length}; });
+}
+function inertia(points, labels, centers) { return points.reduce((s, p, i) => s + dist2(p, centers[labels[i]]), 0); }
+function runToEnd(points, startCenters) {
+  let centers = startCenters.map(c => ({x: c.x, y: c.y})), labels = assignPoints(points, centers), rounds = 1;
+  for (let it = 0; it < 100; it++) {
+    centers = updateCenters(points, labels, centers);
+    const next = assignPoints(points, centers);
+    if (next.every((v, i) => v === labels[i])) break;
+    labels = next; rounds++;
+  }
+  return {centers, labels, rounds, inertia: inertia(points, labels, centers)};
+}
+function standardize(points) {
+  const mx = points.reduce((s, p) => s + p.x, 0) / points.length, my = points.reduce((s, p) => s + p.y, 0) / points.length;
+  const sx = Math.sqrt(points.reduce((s, p) => s + (p.x - mx) ** 2, 0) / points.length);
+  const sy = Math.sqrt(points.reduce((s, p) => s + (p.y - my) ** 2, 0) / points.length);
+  return {pts: points.map(p => ({x: (p.x - mx) / sx, y: (p.y - my) / sy})), sx, sy};
+}
+
+/* ---------- SVG plot ---------- */
+const COLORS = ['#2b6cb0', '#e07b1a', '#2f9e56'];
+const SVGNS = 'http://www.w3.org/2000/svg';
+function plotSVG(o) {
+  // o: points, labels (or null), centers, ghosts (old centers), xr, yr, w, h, xlab, ylab, clickable, id
+  const w = o.w || 560, h = o.h || 380, m = {l: 54, r: 14, t: 14, b: 44};
+  const sx = v => m.l + (v - o.xr[0]) / (o.xr[1] - o.xr[0]) * (w - m.l - m.r);
+  const sy = v => h - m.b - (v - o.yr[0]) / (o.yr[1] - o.yr[0]) * (h - m.t - m.b);
+  let s = `<svg class="plot${o.clickable ? ' clickable' : ''}" id="${o.id || ''}" viewBox="0 0 ${w} ${h}" xmlns="${SVGNS}">`;
+  s += `<line x1="${m.l}" y1="${h - m.b}" x2="${w - m.r}" y2="${h - m.b}" stroke="#999"/><line x1="${m.l}" y1="${m.t}" x2="${m.l}" y2="${h - m.b}" stroke="#999"/>`;
+  for (let i = 0; i <= 4; i++) {
+    const xv = o.xr[0] + (o.xr[1] - o.xr[0]) * i / 4, yv = o.yr[0] + (o.yr[1] - o.yr[0]) * i / 4;
+    s += `<text x="${sx(xv)}" y="${h - m.b + 16}" font-size="11" text-anchor="middle" fill="#666">${o.fmtx ? o.fmtx(xv) : Math.round(xv)}</text>`;
+    s += `<text x="${m.l - 6}" y="${sy(yv) + 4}" font-size="11" text-anchor="end" fill="#666">${o.fmty ? o.fmty(yv) : Math.round(yv)}</text>`;
+  }
+  s += `<text x="${(m.l + w - m.r) / 2}" y="${h - 6}" font-size="12" text-anchor="middle" fill="#333">${o.xlab}</text>`;
+  s += `<text transform="translate(14 ${(m.t + h - m.b) / 2}) rotate(-90)" font-size="12" text-anchor="middle" fill="#333">${o.ylab}</text>`;
+  // arrows from ghost (old) centers to new ones
+  (o.ghosts || []).forEach((gc, j) => { const c = o.centers[j];
+    s += `<line x1="${sx(gc.x)}" y1="${sy(gc.y)}" x2="${sx(c.x)}" y2="${sy(c.y)}" stroke="${COLORS[j]}" stroke-width="2" stroke-dasharray="4 3"/>`;
+    s += `<circle cx="${sx(gc.x)}" cy="${sy(gc.y)}" r="5" fill="none" stroke="${COLORS[j]}" stroke-width="1.5"/>`; });
+  // faint lines from each dot to its center
+  if (o.labels && o.showLines) o.points.forEach((p, i) => { const c = o.centers[o.labels[i]];
+    s += `<line x1="${sx(p.x)}" y1="${sy(p.y)}" x2="${sx(c.x)}" y2="${sy(c.y)}" stroke="${COLORS[o.labels[i]]}" stroke-opacity="0.25"/>`; });
+  o.points.forEach((p, i) => { const col = o.labels ? COLORS[o.labels[i]] : '#8a8f98';
+    s += `<circle class="dot" cx="${sx(p.x)}" cy="${sy(p.y)}" r="6" fill="${col}" fill-opacity="0.8" stroke="#fff"><title>${o.tip ? o.tip(p) : ''}</title></circle>`; });
+  (o.centers || []).forEach((c, j) => {
+    s += `<polygon class="center" points="${starPoints(sx(c.x), sy(c.y), 13, 5.5)}" fill="${COLORS[j]}" stroke="#111" stroke-width="1.5"/>`; });
+  return s + '</svg>';
+}
+function starPoints(cx, cy, R, r) {
+  const pts = [];
+  for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rad = i % 2 === 0 ? R : r;
+    pts.push((cx + rad * Math.cos(a)).toFixed(1) + ',' + (cy + rad * Math.sin(a)).toFixed(1)); }
+  return pts.join(' ');
+}
+
+/* ---------- app state ---------- */
+const STAGES = ['Look', 'Be the algorithm', 'Does the start matter?', 'Units matter', 'Recap'];
+const S = { stage: 0, centers: [], labels: null, ghosts: null, round: 0, converged: false, phase: 'place',
+            starts: {}, unitsRun: false, quiz: {} };
+const app = document.getElementById('app');
+
+function legendHTML() {
+  return `<div class="legend"><span><i style="background:${COLORS[0]}"></i>cluster 0</span><span><i style="background:${COLORS[1]}"></i>cluster 1</span>
+          <span><i style="background:${COLORS[2]}"></i>cluster 2</span><span><i class="star" style="background:#444"></i>center (centroid)</span></div>`;
+}
+function quizHTML(id, q, options, correctIdx, explainRight, explainWrong) {
+  const st = S.quiz[id];
+  return `<div class="quiz" data-quiz="${id}"><div class="q">${q}</div><div class="options">` +
+    options.map((o, i) => `<div class="opt${st && st.picked === i ? (i === correctIdx ? ' correct' : ' incorrect') : ''}" data-q="${id}" data-i="${i}" data-c="${correctIdx}">${o}</div>`).join('') +
+    `</div><div class="feedback${st ? (st.picked === correctIdx ? ' right' : ' wrong') : ''}">${st ? (st.picked === correctIdx ? explainRight : explainWrong) : ''}</div></div>`;
+}
+const QUIZ_TEXT = {};
+function quiz(id, q, options, c, right, wrong) { QUIZ_TEXT[id] = {right, wrong}; return quizHTML(id, q, options, c, right, wrong); }
+
+function plotA(extra) {
+  return `<div class="plotwrap">` + plotSVG(Object.assign({
+    id: 'plotA', points: DATA_A, labels: null, centers: [], xr: [0, 40], yr: [0, 40],
+    xlab: '% of complaints about noise', ylab: '% of complaints about parking',
+    tip: p => `${p.x}% noise, ${p.y}% parking` }, extra)) + `</div>`;
+}
+
+function renderStage() {
+  document.getElementById('progressTrack').innerHTML = STAGES.map((_, i) =>
+    `<div class="progress-seg ${i < S.stage ? 'done' : i === S.stage ? 'active' : ''}" data-go="${i}"></div>`).join('');
+  document.getElementById('stageLabel').textContent = `Stage ${S.stage + 1} of ${STAGES.length}: ${STAGES[S.stage]}`;
+  document.getElementById('backBtn').disabled = S.stage === 0;
+  document.getElementById('nextBtn').disabled = S.stage === STAGES.length - 1;
+  app.innerHTML = [stage0, stage1, stage2, stage3, stage4][S.stage]();
+}
+
+/* ---- Stage 0: look ---- */
+function stage0() {
+  return `<div class="panel"><h2>Stage 1: Look at the data</h2>
+    <p class="lede">Each dot is one neighborhood. Nobody has told you which neighborhoods belong together. There are no labels. Hover over a dot to see its numbers.</p>
+    ${plotA({})}
+    ${quiz('howmany', 'How many groups do you see?', ['2', '3', '4', 'It depends'], 3,
+      'Right: there is no single correct answer, and that is the point. Reasonable people see 2, 3, or 4 groups here. k-means will not decide for you; <b>you</b> choose k.',
+      'Any of those can be defended, and that is the point. There is no single correct answer, so k-means makes <b>you</b> choose k ("it depends" is the most honest answer).')}
+    <div class="callout"><strong>Unsupervised learning:</strong> the algorithm gets only these two numbers per dot, with no "right answer" column. Its job is to find structure.</div></div>`;
+}
+
+/* ---- Stage 1: be the algorithm ---- */
+function stage1() {
+  const placed = S.centers.length, k = 3;
+  const inert = S.labels ? inertia(DATA_A, S.labels, S.centers) : null;
+  let status = '';
+  if (S.converged) status = '<span class="good">Converged: the assignments did not change, so the algorithm stops.</span>';
+  else if (placed < k) status = `Click on the plot to place center ${placed + 1} of ${k} (or use "Random centers").`;
+  else if (!S.labels) status = 'Centers placed. Press <b>Assign</b>: each dot joins its nearest center.';
+  else if (S.phase === 'assigned') status = 'Dots are colored by nearest center. Press <b>Update centers</b> to move each star to the middle of its dots.';
+  else status = 'Centers moved (dashed lines show how far). Press <b>Assign</b> again: some dots may switch.';
+  return `<div class="panel"><h2>Stage 2: Be the algorithm</h2>
+    <p class="lede">Choose <b>k = 3</b> starting centers (stars). Then repeat two steps: <b>assign</b> every dot to its nearest center, and <b>update</b> each center to the average position of its dots.</p>
+    ${plotA({clickable: S.phase === 'place' && placed < k, labels: S.labels, centers: S.centers, ghosts: S.ghosts, showLines: !!S.labels})}
+    ${legendHTML()}
+    <div class="metric-row"><div class="metric-box">Round<span class="n" id="mRound">${S.round}</span></div>
+      <div class="metric-box">Inertia<span class="n" id="mInertia">${inert === null ? '-' : inert.toFixed(0)}</span></div></div>
+    <div class="status ${S.converged ? 'good' : ''}" id="status">${status}</div>
+    <div class="controls">
+      <button class="btn-act" id="randBtn" ${S.phase !== 'place' || S.labels ? 'disabled' : ''}>Random centers</button>
+      <button class="btn-act primary" id="assignBtn" ${(S.phase === 'place' && placed === k) || S.phase === 'updated' ? '' : 'disabled'}>Assign</button>
+      <button class="btn-act primary" id="updateBtn" ${S.phase === 'assigned' && !S.converged ? '' : 'disabled'}>Update centers</button>
+      <button class="btn-act" id="finishBtn" ${S.labels && !S.converged ? '' : 'disabled'}>Run to the end</button>
+      <button class="btn-act" id="resetBtn">Start over</button>
+    </div>
+    <div class="callout warm"><strong>Inertia</strong> is the sum of squared distances from each dot to its own center. Watch it each round.</div>
+    ${quiz('inertia', 'After each round, what happens to the inertia?', ['It goes up', 'It stays the same or goes down', 'It changes randomly'], 1,
+      'Right: each step can only keep the clusters equally tight or make them tighter, so inertia never rises. When nothing changes, the algorithm has converged.',
+      'Not quite. Assigning dots to the nearest center and moving centers to the average can only keep inertia the same or lower it, so it never goes up.')}
+    </div>`;
+}
+
+/* ---- Stage 2: does the start matter ---- */
+const STARTS = {
+  spread: {label: 'A: spread out (bottom-left, top-left, bottom-middle)', centers: [{x: 5, y: 5}, {x: 5, y: 30}, {x: 15, y: 5}]},
+  corner: {label: 'B: all three crowded in the upper-left', centers: [{x: 5, y: 20}, {x: 5, y: 30}, {x: 15, y: 35}]},
+  twin:   {label: 'C: one in the bottom-left, one in the middle, one at the top-right', centers: [{x: 5, y: 5}, {x: 20, y: 15}, {x: 25, y: 35}]},
+};
+function stage2() {
+  const done = Object.keys(S.starts);
+  let table = '';
+  if (done.length) {
+    const best = Math.min(...done.map(k => S.starts[k].inertia));
+    table = `<table class="results"><tr><th>Starting centers</th><th>Rounds</th><th>Final inertia</th><th>Cluster sizes</th></tr>` +
+      done.map(k => { const r = S.starts[k];
+        const sizes = [0, 1, 2].map(j => r.labels.filter(l => l === j).length).sort((a, b) => b - a).join(' / ');
+        return `<tr class="${r.inertia === best ? 'best' : ''}"><td>${STARTS[k].label}</td><td>${r.rounds}</td><td>${r.inertia.toFixed(0)}</td><td>${sizes}</td></tr>`; }).join('') + `</table>`;
+  }
+  const last = S.lastStart ? S.starts[S.lastStart] : null;
+  return `<div class="panel"><h2>Stage 3: Does the starting position matter?</h2>
+    <p class="lede">Run the whole algorithm from three different starting positions and compare where it ends up. The green row has the lowest (best) inertia.</p>
+    ${plotA({labels: last ? last.labels : null, centers: last ? last.centers : []})}
+    ${last ? legendHTML() : ''}
+    <div class="controls">
+      ${Object.keys(STARTS).map(k => `<button class="btn-act primary" data-start="${k}">Run from start ${STARTS[k].label}</button>`).join('')}
+    </div>
+    ${table}
+    ${quiz('start', 'Different starts ended with different inertia. What is a good fix?', ['Trust whichever run you did first', 'Run several random starts and keep the lowest inertia', 'Always start in a corner'], 1,
+      'Right: that is exactly what <code>n_init</code> does in scikit-learn. It runs the algorithm from several starting positions and keeps the best result (the default <code>k-means++</code> also spreads the starting centers out).',
+      'Look at the table: the same data gave different answers. Running several starts and keeping the lowest inertia is the standard fix (<code>n_init</code> in scikit-learn).')}
+    <div class="callout"><strong>Takeaway:</strong> k-means stops at the first arrangement it cannot improve. That is not always the best one.</div></div>`;
+}
+
+/* ---- Stage 3: units ---- */
+function stage3() {
+  const startB = [DATA_B[0], DATA_B[1]];   // two data points as starting centers (same for both runs)
+  const raw = runToEnd(DATA_B, startB);
+  const z = standardize(DATA_B);
+  const zr = runToEnd(z.pts, z.pts.slice(0, 2));
+  const bar = (name, spread) => `<tr><td>${name}</td><td>${spread}</td></tr>`;
+  const svgRaw = plotSVG({id: 'plotRaw', points: DATA_B, labels: raw.labels, centers: raw.centers, xr: [0, 40], yr: [0, 900], w: 380, h: 300,
+      xlab: '% noise complaints', ylab: 'complaints per year', tip: p => `${p.x}% noise, ${p.y} complaints` });
+  const svgStd = plotSVG({id: 'plotStd', points: DATA_B, labels: zr.labels, centers: zr.centers.map(c => ({x: c.x * z.sx + (DATA_B.reduce((s, p) => s + p.x, 0) / DATA_B.length), y: c.y * z.sy + (DATA_B.reduce((s, p) => s + p.y, 0) / DATA_B.length)})),
+      xr: [0, 40], yr: [0, 900], w: 380, h: 300, xlab: '% noise complaints', ylab: 'complaints per year', tip: p => `${p.x}% noise, ${p.y} complaints` });
+  return `<div class="panel"><h2>Stage 4: Units matter</h2>
+    <p class="lede">Same 24 neighborhoods, two features: the <b>% of complaints about noise</b> (which really does fall into two groups) and the <b>number of complaints per year</b> (unrelated random numbers). We run k-means with k = 2 twice: once on the raw numbers and once after standardizing each feature.</p>
+    <div class="twoplots"><div>Raw units${svgRaw}</div><div>Standardized first${svgStd}</div></div>
+    <table class="results"><tr><th>Feature</th><th>Typical spread (standard deviation)</th></tr>
+      ${bar('% noise', z.sx.toFixed(1))}${bar('complaints per year', z.sy.toFixed(0))}</table>
+    ${quiz('units', 'Why did the raw-units run split the dots the way it did?', ['Complaints per year varies over a far bigger range, so it dominates the distances', 'The algorithm is broken', 'Noise share does not matter'], 0,
+      'Right: distances add up squared differences in <b>raw units</b>, so the feature with the biggest numbers wins. The left plot splits low vs. high complaint count and ignores the real noise groups. After standardizing, both features get an equal vote and the two noise groups are found.',
+      'Look at the table: complaint counts vary by hundreds while noise share varies by about ten points, so the big-unit feature swamps the distance. That is why you standardize before k-means.')}
+    <div class="callout warm"><strong>Rule:</strong> scale first. In the notebook this is <code>StandardScaler</code>, the same fix as in Lecture 6 and for k-NN.</div></div>`;
+}
+
+/* ---- Stage 4: recap ---- */
+function stage4() {
+  return `<div class="panel"><h2>Stage 5: Recap</h2>
+    <ul class="recap-list">
+      <li><b>Unsupervised:</b> no target column. The algorithm finds groups, and you decide whether they mean anything.</li>
+      <li><b>k-means:</b> repeat <i>assign</i> (nearest center) and <i>update</i> (move centers to the average) until nothing changes. <b>Inertia</b> measures how tight the clusters are.</li>
+      <li><b>You choose k</b> (with an elbow plot, silhouette score, and "can I describe these clusters?").</li>
+      <li><b>The start matters:</b> use <code>n_init</code> to keep the best of several starts.</li>
+      <li><b>Scale first:</b> big-unit features otherwise decide everything.</li>
+      <li><b>Interpret and check:</b> name the clusters, and test whether they are stable.</li>
+    </ul>
+    <div class="callout"><strong>Back to the notebook.</strong> You will now run the same ideas on real NYC 311 community boards, add PCA for a 2D picture, and check stability.</div></div>`;
+}
+
+/* ---------- interactions ---------- */
+function resetStage1() { S.centers = []; S.labels = null; S.ghosts = null; S.round = 0; S.converged = false; S.phase = 'place'; }
+function placeCenterAtData(x, y) {                       // also used by tests
+  if (S.stage !== 1 || S.phase !== 'place' || S.centers.length >= 3) return;
+  S.centers.push({x: clamp(x, 0, 40), y: clamp(y, 0, 40)}); renderStage();
+}
+function doAssign() {
+  S.labels = assignPoints(DATA_A, S.centers); S.round += 1; S.ghosts = null;
+  const prev = S.prevLabels; S.converged = !!prev && prev.every((v, i) => v === S.labels[i]);
+  S.prevLabels = S.labels.slice(); S.phase = S.converged ? 'converged' : 'assigned'; renderStage();
+}
+function doUpdate() { S.ghosts = S.centers.map(c => ({x: c.x, y: c.y})); S.centers = updateCenters(DATA_A, S.labels, S.centers); S.phase = 'updated'; renderStage(); }
+function doUpdateQuiet() { S.ghosts = S.centers.map(c => ({x: c.x, y: c.y})); S.centers = updateCenters(DATA_A, S.labels, S.centers); S.phase = 'updated'; }
+function doAssignQuiet() {
+  S.labels = assignPoints(DATA_A, S.centers); S.round += 1; S.ghosts = null;
+  S.converged = !!S.prevLabels && S.prevLabels.every((v, i) => v === S.labels[i]);
+  S.prevLabels = S.labels.slice(); S.phase = S.converged ? 'converged' : 'assigned';
+}
+
+app.addEventListener('click', e => {
+  const t = e.target;
+  if (t.closest('svg#plotA') && S.stage === 1 && S.phase === 'place' && S.centers.length < 3) {
+    const svg = t.closest('svg'), r = svg.getBoundingClientRect(), vb = svg.viewBox.baseVal;
+    const px = (e.clientX - r.left) / (r.width || 1) * vb.width, py = (e.clientY - r.top) / (r.height || 1) * vb.height;
+    const m = {l: 54, r: 14, t: 14, b: 44};
+    placeCenterAtData((px - m.l) / (vb.width - m.l - m.r) * 40, (vb.height - m.b - py) / (vb.height - m.t - m.b) * 40);
+    return;
+  }
+  if (t.id === 'randBtn') { const rng = mulberry32(5 + S.centers.length + S.round); S.centers = [];
+    const idx = new Set(); while (idx.size < 3) idx.add(Math.floor(rng() * DATA_A.length));
+    idx.forEach(i => S.centers.push({x: DATA_A[i].x, y: DATA_A[i].y})); renderStage(); return; }
+  if (t.id === 'assignBtn') { doAssign(); return; }
+  if (t.id === 'updateBtn') { doUpdate(); return; }
+  if (t.id === 'finishBtn') { if (S.phase === 'assigned') doUpdateQuiet(); doFinishLoop(); return; }
+  if (t.id === 'resetBtn') { resetStage1(); S.prevLabels = null; renderStage(); return; }
+  if (t.dataset && t.dataset.start) { const k = t.dataset.start; S.starts[k] = runToEnd(DATA_A, STARTS[k].centers); S.lastStart = k; renderStage(); return; }
+  if (t.classList && t.classList.contains('opt')) {
+    const id = t.dataset.q, i = +t.dataset.i; S.quiz[id] = {picked: i}; const keepY = window.scrollY; renderStage(); window.scrollTo(0, keepY); return; }
+  if (t.dataset && t.dataset.go !== undefined) { S.stage = +t.dataset.go; renderStage(); }
+});
+function doFinishLoop() {
+  let guard = 0;
+  while (!S.converged && guard++ < 200) {
+    if (S.phase === 'updated') doAssignQuiet(); else if (S.phase === 'assigned') doUpdateQuiet(); else break;
+  }
+  renderStage();
+}
+document.getElementById('backBtn').addEventListener('click', () => { if (S.stage > 0) { S.stage--; renderStage(); } });
+document.getElementById('nextBtn').addEventListener('click', () => { if (S.stage < STAGES.length - 1) { S.stage++; renderStage(); } });
+document.getElementById('progressTrack').addEventListener('click', e => { const g = e.target.dataset && e.target.dataset.go; if (g !== undefined) { S.stage = +g; renderStage(); } });
+S.prevLabels = null;
+renderStage();
+</script>
+</body>
+</html>
