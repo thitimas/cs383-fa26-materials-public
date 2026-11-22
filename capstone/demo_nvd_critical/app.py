@@ -63,5 +63,7 @@ with st.expander("About this model"):
         f"that have a CVSS v3 rating. Held-out test F1 for the Critical class: **{opt['test_f1']}**. "
         "It is a triage aid, not a verdict: it cannot see how a bug can actually be exploited, which is what "
         "drives the real score. Do not use it for real security decisions.")
-    st.caption("Data: NVD CVE API 2.0. This product uses data from the NVD API but is not endorsed or "
-               "certified by the NVD.")
+
+st.divider()
+st.caption("Data: NVD CVE API 2.0. This product uses data from the NVD API but is not endorsed or "
+           "certified by the NVD.")
