@@ -96,12 +96,15 @@ minute. Read the **[Capstone Deployment Guide](capstone_deployment_guide.md)** t
 time, try saving your baseline model with `joblib` and getting a plain placeholder Streamlit app to
 deploy. Next week's checkpoint asks for a live link, and a model that is not very good yet is fine.
 
-### An example to look at
+### Examples to look at
 
-Alberto has shared a small demo app and slides from his own project. Look through it to see what a working
-deployed app and a short presentation can look like:
-**[github.com/alberto077/stream_lit_test](https://github.com/alberto077/stream_lit_test)**.
-Use it for ideas, but build your own app for your own model and write your own slides.
+- **The "Deploying Your Model" slides** ([deploying_your_model.pptx](deploying_your_model.pptx)) walk through
+  the five steps: save the model, write `app.py`, run it locally, push to GitHub, and create the app on
+  Streamlit.
+- **Alberto's demo app:** [github.com/alberto077/stream_lit_test](https://github.com/alberto077/stream_lit_test)
+  is a student's working demo you can look through.
+
+Use them for ideas, but build your own app for your own model.
 
 ---
 
