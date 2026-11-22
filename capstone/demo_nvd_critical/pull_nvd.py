@@ -137,6 +137,12 @@ def fetch_page(session, url, params, headers, max_tries=6):
             print(f"   HTTP {resp.status_code} (throttled or busy); waiting {wait}s (try {attempt}/{max_tries})")
             time.sleep(wait)
             continue
+        if resp.status_code == 404:
+            # NVD answers 404 for a rejected request, e.g. an invalid or not-yet-activated API key.
+            why = resp.headers.get("message", "no explanation sent")
+            sys.exit(f"NVD rejected the request (404): {why}\n"
+                     "If this mentions the API key: check you pasted it correctly and clicked the activation link "
+                     "in the NVD email. To try without a key (slower), run:  unset NVD_API_KEY")
         resp.raise_for_status()          # any other error is a real problem: stop and show it
     raise RuntimeError(f"Gave up after {max_tries} tries: {resp.status_code if 'resp' in locals() else 'no response'}")
 
