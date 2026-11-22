@@ -221,15 +221,13 @@ debugging, explaining unfamiliar code, or improving the clarity of your writing.
 |---|---|
 | Proposal and dataset approval | Week 5 |
 | Data and target verification | Week 7 |
-| Cleaning and initial EDA | Week 9 |
-| Progress check and baseline model | Week 11 |
-| Improved model and evaluation | Week 13 |
-| Deployment check | Week 14 |
+| Cleaning, EDA, and baseline model (one combined checkpoint, see the [Baseline Checkpoint](capstone_baseline_checkpoint.md)) | Week 13 |
+| Improved model and deployment check (a live app link, even a plain one) | Week 14 |
 | Final submission and presentation | Week 15 |
 
-The intermediate checkpoints (Weeks 7, 9, 13, and 14) can be brief — a short notebook excerpt or a couple
-sentences showing you're on track is enough. Weeks 5, 11, and 15 are the substantial milestones. Submit
-each checkpoint on BrightSpace under its own assignment entry.
+The Week 7 and Week 14 checkpoints can be brief: a short notebook excerpt or a link and a couple of sentences
+showing you're on track is enough. Weeks 5, 13, and 15 are the substantial milestones. Submit each
+checkpoint on BrightSpace under its own assignment entry.
 
 ---
 
