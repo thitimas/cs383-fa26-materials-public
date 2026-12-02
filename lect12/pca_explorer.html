@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PCA Explorer | CS383 Lecture 12</title>
+<style>
+:root{--blue:#0072b2;--orange:#d55e00;--green:#009e73;--gray:#8a8f98;--ink:#1d2330;--soft:#f4f6fa;--line:#d9dee8}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:#fff}
+header{background:#14213d;color:#fff;padding:28px 20px 22px}
+header .in,main,nav .in{max-width:960px;margin:0 auto}
+header h1{margin:0 0 6px;font-size:28px}
+header p{margin:0;color:#cfd8ea;max-width:720px}
+nav{position:sticky;top:0;background:#fff;border-bottom:1px solid var(--line);z-index:5;padding:8px 20px;overflow-x:auto;white-space:nowrap}
+nav a{display:inline-block;margin-right:14px;color:#14213d;text-decoration:none;font-size:14px;font-weight:600}
+nav a:hover{text-decoration:underline}
+main{padding:10px 20px 60px}
+section{margin:34px 0;padding-top:6px}
+h2{font-size:23px;margin:0 0 4px}
+h3{font-size:17px;margin:22px 0 6px}
+.lead{color:#46506a;margin:0 0 12px}
+.card{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:12px 0}
+.note{border-left:4px solid var(--orange);background:#fff6ef;padding:10px 14px;margin:12px 0;border-radius:0 8px 8px 0}
+.tip{border-left:4px solid var(--blue);background:#eef6fc;padding:10px 14px;margin:12px 0;border-radius:0 8px 8px 0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:760px){.grid2{grid-template-columns:1fr}}
+canvas{display:block;width:100%;background:#fff;border:1px solid var(--line);border-radius:8px}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:10px 0}
+.ctrl label{font-size:14px;font-weight:600}
+input[type=range]{width:230px;vertical-align:middle}
+button,select{font:inherit;font-size:14px;padding:6px 12px;border:1px solid #9aa4b8;border-radius:7px;background:#fff;cursor:pointer}
+button:hover{background:#eef2f8}
+button.on{background:#14213d;color:#fff;border-color:#14213d}
+.readout{font-size:15px;margin:6px 0}
+.readout b{font-variant-numeric:tabular-nums}
+.big{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+.keep{color:var(--blue)}.lose{color:var(--orange)}
+table{border-collapse:collapse;font-size:14px;margin:8px 0}
+th,td{border:1px solid var(--line);padding:4px 10px;text-align:right;font-variant-numeric:tabular-nums}
+th{background:var(--soft)}
+td:first-child,th:first-child{text-align:left}
+details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px 12px;background:#fff}
+summary{cursor:pointer;font-weight:600}
+.q{margin:14px 0;padding:12px 14px;border:1px solid var(--line);border-radius:10px}
+.q p{margin:0 0 8px;font-weight:600}
+.q label{display:block;margin:4px 0;cursor:pointer}
+.fb{margin-top:8px;font-size:15px}
+.ok{color:#0b7a4f}.bad{color:#b3261e}
+#tip{position:fixed;pointer-events:none;background:#14213d;color:#fff;font-size:13px;padding:5px 9px;border-radius:6px;display:none;z-index:20;max-width:260px}
+footer{max-width:960px;margin:0 auto;padding:0 20px 40px;color:#5b6479;font-size:14px}
+code{background:#eef1f6;padding:1px 5px;border-radius:4px;font-size:90%}
+</style>
+</head>
+<body>
+<header><div class="in">
+<h1>PCA Explorer</h1>
+<p>Play with the ideas behind principal component analysis before (or after) you use it in the notebook. Everything on this page runs in your browser. Nothing to install.</p>
+</div></header>
+<nav><div class="in">
+<a href="#s1">1. Best direction</a><a href="#s2">2. Weights</a><a href="#s3">3. Scaling</a><a href="#s4">4. Variance kept</a><a href="#s5">5. Loadings</a><a href="#s6">6. Boards in 2D</a><a href="#s7">7. Information lost</a><a href="#s8">8. PCA vs feature selection</a><a href="#s9">9. Check yourself</a>
+</div></nav>
+<main>
+
+<section id="s0">
+<h2>What PCA does, in one paragraph</h2>
+<p class="lead">You have many columns, and some of them move together. PCA builds <b>new columns</b>, called <b>principal components</b>, each a weighted combination of the original columns. The first one (PC1) points in the direction where the data spread out the most. The second (PC2) is the most spread-out direction that is perpendicular to PC1, and so on. If a few components hold most of the spread, you can describe the data with fewer numbers, at the price of losing some information.</p>
+<div class="tip"><b>How to use this page.</b> Sections 1-3 use small made-up data so you can see the geometry. Sections 4-7 use the real NYC 311 community-board data from Lecture 12 (59 boards, 9 standardized features; the numbers are the same ones the notebook produces). Do the <i>Check yourself</i> questions at the end.</div>
+</section>
+
+<section id="s1">
+<h2>1. Finding the best direction</h2>
+<p class="lead">24 made-up students with a Math score and a Physics score. Rotate the line through the middle of the data. Each point is dropped straight onto the line (the short orange segments). The <b>blue</b> part is the spread that stays on the line; the <b>orange</b> part is what is lost.</p>
+<div class="grid2">
+  <div><canvas id="toy"></canvas>
+    <div class="ctrl"><label>Angle of the line: <b id="angv">20</b>&deg; <input type="range" id="ang" min="0" max="179" value="20"></label></div>
+    <div class="ctrl">
+      <button id="snap">Snap to the best direction (PC1)</button>
+      <label><input type="checkbox" id="showproj" checked> show projections</label>
+      <label><input type="checkbox" id="showpc2"> show perpendicular (PC2) direction</label>
+    </div>
+  </div>
+  <div><canvas id="curve"></canvas>
+    <div class="card">
+      <div class="readout">Spread kept on the line: <span class="big keep" id="kept">-</span></div>
+      <div class="readout">Spread lost (perpendicular): <span class="big lose" id="lost">-</span></div>
+      <div class="readout" id="bestinfo"></div>
+    </div>
+  </div>
+</div>
+<div class="note"><b>Notice:</b> kept + lost is always the same total. So <i>maximizing the spread kept</i> and <i>minimizing the squared distances lost</i> are the same goal. The curve on the right shows the kept share for every angle; its peak is PC1.</div>
+</section>
+
+<section id="s2">
+<h2>2. A component is a weighted combination</h2>
+<p class="lead">The line's direction gives the weights. For a line at angle &theta;, the score of a student is <code>cos&theta; &times; (Math &minus; mean) + sin&theta; &times; (Physics &minus; mean)</code>. Click a point in the chart above to choose a student.</p>
+<div class="card">
+  <div class="readout" id="wt"></div>
+  <div class="readout" id="stu"></div>
+  <div class="readout" id="reading"></div>
+</div>
+<div class="note"><b>Interpretation is ours, not PCA's.</b> PCA only gives the weights. If both weights have the same sign and similar size, it is reasonable to <i>read</i> the component as "overall performance." If the signs are opposite, it is reasonable to read it as "Math relative to Physics." Always check that the reading makes sense for your data.</div>
+</section>
+
+<section id="s3">
+<h2>3. Why scaling matters</h2>
+<p class="lead">Hours studied (0-10) and exam score (0-1000 points). PCA looks for the direction of largest <i>spread</i>, and a column measured in big numbers has big spread. Slide the exam-score unit from points down to "tens of points" and watch the left chart. The right chart is the same data after standardizing, and it never changes.</p>
+<div class="ctrl"><label>Exam score multiplied by <b id="mulv">1</b> <input type="range" id="mul" min="-2" max="0" step="0.05" value="0"></label></div>
+<div class="grid2">
+  <div><b>Raw units (equal pixels per unit)</b><canvas id="raw"></canvas><div class="readout" id="rawinfo"></div></div>
+  <div><b>Standardized (mean 0, std 1)</b><canvas id="std"></canvas><div class="readout" id="stdinfo"></div></div>
+</div>
+<div class="note">With the exam score in points, hours studied barely register: PC1 is almost entirely the exam score and the data look like a thin vertical stripe. Change the unit, and the raw answer changes even though nothing about the students changed. Standardizing first puts the columns on comparable scales, so the answer no longer depends on units. <b>Standardizing before PCA is common but not universal.</b> It is a good default when features have different units or very different ranges; if all columns already share a meaningful unit, you may choose not to. Also, correlated features still add up: three similar columns pull on PC1 more than one.</div>
+</section>
+
+<section id="s4">
+<h2>4. How much variance do the components keep?</h2>
+<p class="lead">Now the real data: 59 NYC community boards, 9 standardized complaint-profile features. Bars show each component's share of the total variance (a scree plot); the line is the running total. Choose how many components to keep.</p>
+<canvas id="scree"></canvas>
+<div class="ctrl">
+  <label>Components kept: <b id="kv">2</b> <input type="range" id="k" min="1" max="9" value="2"></label>
+  <span>Jump to the smallest k that keeps at least:</span>
+  <button class="lvl" data-l="0.8">80%</button><button class="lvl" data-l="0.9">90%</button><button class="lvl" data-l="0.95">95%</button>
+</div>
+<div class="card">
+  <div class="readout">Variance kept: <span class="big keep" id="vk">-</span> &nbsp; Variance lost: <span class="big lose" id="vl">-</span></div>
+  <div class="readout" id="need"></div>
+</div>
+<table id="vtab"></table>
+<details><summary>Discussion: which level (80%, 90%, 95%) would you choose?</summary>
+<p>There is no universal answer; it depends on what you will do next. For a 2D <i>picture</i>, two components is the only option, whatever percentage they hold. If you will feed the components to a model, a higher level keeps more information but leaves more columns; the practical test is whether your downstream result (accuracy, clusters) changes when you keep fewer. Here the counts are in the card above: notice how many of the 9 features it takes to keep 90%. If it takes more than half, the features are not very redundant.</p></details>
+<div class="note"><b>Explained variance is not accuracy.</b> "PC1+PC2 keep 60% of the variance" describes how much of the <i>spread</i> two components capture. It says nothing about whether a model built on them is right 60% of the time.</div>
+</section>
+
+<section id="s5">
+<h2>5. Loadings: what is each component made of?</h2>
+<p class="lead">Each bar is the weight of one original feature in the chosen component. Large weights (either sign) are the features that matter most for that component; opposite signs mean a contrast.</p>
+<div class="ctrl">
+  <label>Component: <select id="lpc"></select></label>
+  <button id="flip">Flip the sign</button>
+</div>
+<canvas id="load"></canvas>
+<div class="card"><div class="readout" id="ltxt"></div></div>
+<div class="note"><b>The sign is arbitrary.</b> Flipping every weight gives an equally valid component (same line, opposite arrow). Your notebook may show the opposite signs from this page; that is fine. Read the <i>pattern</i> (which features go together, which oppose), not the sign.</div>
+</section>
+
+<section id="s6">
+<h2>6. The boards in 2D</h2>
+<p class="lead">Each marker is a community board, placed by its scores on two components. Colors and shapes are the three k-means clusters from the notebook (K = 3 is a demonstration choice, and the clusters were found using all 9 features, not these two components). Hover a marker for its name.</p>
+<div class="ctrl">
+  <label>Horizontal: <select id="px"></select></label>
+  <label>Vertical: <select id="py"></select></label>
+  <label><input type="checkbox" id="colorc" checked> color by cluster</label>
+</div>
+<canvas id="sc"></canvas>
+<div class="card">
+  <div class="readout" id="sil"></div>
+</div>
+<div class="note"><b>Two cautions.</b> (1) Overlap in a 2D plot does <i>not</i> mean the groups are poorly separated in all 9 dimensions; the picture throws away the other components. (2) The reverse also happens: the 2D picture can look <i>cleaner</i> than the real situation, because squashing the data can pull the groups apart in the view. Compare the two silhouette numbers above.</div>
+</section>
+
+<section id="s7">
+<h2>7. Information lost, made concrete</h2>
+<p class="lead">Pick a board and keep k components. The blue bars are the board's true standardized feature values; the orange outlines are what you can rebuild from only k components. The gap is the information lost.</p>
+<div class="ctrl">
+  <label>Board: <select id="rb"></select></label>
+  <label>Components kept: <b id="rkv">2</b> <input type="range" id="rk" min="1" max="9" value="2"></label>
+</div>
+<canvas id="rec"></canvas>
+<div class="card">
+  <div class="readout" id="rinfo"></div>
+</div>
+<div class="note">With all 9 components the rebuild is exact; with fewer, it smooths each board toward the main patterns. Averaged over all boards, the share of variation lost equals 1 &minus; (variance kept) from section 4. Rebuilding is just "keep only the first k scores and map them back to the original columns."</div>
+</section>
+
+<section id="s8">
+<h2>8. PCA vs feature selection</h2>
+<div class="grid2">
+<div class="card"><b>Feature selection</b><p>Keep some of the <i>original</i> columns and drop the rest. The result is easy to explain ("we kept <code>heat</code> and <code>parking</code>"), but whatever the dropped columns knew is gone.</p></div>
+<div class="card"><b>PCA</b><p>Build <i>new</i> columns that each mix all the originals. It can hold more of the total variation in fewer columns, but a component is harder to explain, and it is built from the features only, with no regard to any label you want to predict.</p></div>
+</div>
+<div class="card"><div class="readout" id="fsel"></div></div>
+</section>
+
+<section id="s9">
+<h2>9. Check yourself</h2>
+<div id="quiz"></div>
+</section>
+
+<section>
+<h2>Key ideas</h2>
+<ul>
+<li>PC1 is the direction of largest spread; PC2 is the largest spread perpendicular to it.</li>
+<li>Each component is a weighted combination of the original features (the weights are the loadings).</li>
+<li>Explained variance tells you how much spread you keep, not how accurate a later model will be.</li>
+<li>Dimensionality reduction always loses some information; choose k by purpose, not by a magic percentage.</li>
+<li>Standardize first when features have different units or ranges (common, not universal).</li>
+<li>A 2D plot is a summary: overlap does not prove poor separation, and clean separation may be partly an effect of the view.</li>
+<li>Component signs are arbitrary; interpretations are your reading of the weights.</li>
+</ul>
+</section>
+</main>
+<footer>
+CS383 Data Science &amp; ML, Fall 2026, Lecture 12. Data: precomputed from the NYC 311 snapshot used in the notebook (NYC Open Data); 59 community boards with at least 100 complaints, nine features standardized, k-means with K = 3 and random seed 383. If your notebook runs on the synthetic fallback data, its numbers will differ from this page. Educational use.
+</footer>
+<div id="tip"></div>
+
+<script id="core">
+"use strict";
+const DATA = {"features": ["noise_resid", "parking", "noise_street", "heat", "driveway", "noise_comm", "residential_share", "late_rate", "phone_share"], "boards": ["01 BRONX", "01 BROOKLYN", "01 MANHATTAN", "01 QUEENS", "01 STATEN ISLAND", "02 BRONX", "02 BROOKLYN", "02 MANHATTAN", "02 QUEENS", "02 STATEN ISLAND", "03 BRONX", "03 BROOKLYN", "03 MANHATTAN", "03 QUEENS", "03 STATEN ISLAND", "04 BRONX", "04 BROOKLYN", "04 MANHATTAN", "04 QUEENS", "05 BRONX", "05 BROOKLYN", "05 MANHATTAN", "05 QUEENS", "06 BRONX", "06 BROOKLYN", "06 MANHATTAN", "06 QUEENS", "07 BRONX", "07 BROOKLYN", "07 MANHATTAN", "07 QUEENS", "08 BRONX", "08 BROOKLYN", "08 MANHATTAN", "08 QUEENS", "09 BRONX", "09 BROOKLYN", "09 MANHATTAN", "09 QUEENS", "10 BRONX", "10 BROOKLYN", "10 MANHATTAN", "10 QUEENS", "11 BRONX", "11 BROOKLYN", "11 MANHATTAN", "11 QUEENS", "12 BRONX", "12 BROOKLYN", "12 MANHATTAN", "12 QUEENS", "13 BROOKLYN", "13 QUEENS", "14 BROOKLYN", "14 QUEENS", "15 BROOKLYN", "16 BROOKLYN", "17 BROOKLYN", "18 BROOKLYN"], "cluster": [2, 1, 1, 0, 1, 2, 0, 1, 0, 1, 2, 1, 1, 0, 1, 2, 1, 1, 0, 2, 0, 1, 0, 2, 1, 1, 1, 2, 1, 1, 0, 2, 1, 1, 0, 2, 2, 1, 0, 0, 0, 2, 0, 2, 0, 2, 0, 2, 0, 2, 0, 0, 0, 2, 2, 0, 2, 2, 0], "X": [[-0.0909, -0.8217, 0.7866, 1.5756, -0.9747, -0.6779, 1.3418, 1.4472, -0.3304], [0.2688, -0.463, 0.2574, -1.0448, -0.5073, 2.0895, -0.5536, -0.7925, -1.0469], [-1.2314, -0.7909, -1.074, -1.5782, -1.1752, 3.8432, -1.388, 0.3836, -0.8646], [-0.2799, 0.7669, 0.0517, -0.7289, 0.2649, 0.9871, -0.7957, -0.3233, -0.9253], [0.7546, -0.3426, -0.7168, -1.0908, 0.1001, -0.3348, 0.2141, 0.2128, 1.9018], [1.1843, -1.0234, 1.2763, 0.9697, -0.9283, -0.5745, 1.4034, 0.3326, -0.2272], [-0.4667, 1.4876, 0.4895, -0.9021, -0.8313, -0.1018, -1.0958, -0.4055, -1.0558], [0.2184, -0.5434, -0.1581, -0.8319, -1.1752, 1.6712, -0.4254, 0.8689, -1.2502], [-0.2168, 0.5213, -0.6173, -0.3986, 0.4486, -0.3376, -0.4096, -0.8613, -1.0359], [0.2105, -0.5052, -1.3083, -1.3231, -0.0069, 0.4683, -0.336, 1.3042, 1.2351], [1.4263, -1.1456, 1.6271, -0.2933, -0.6637, -0.3643, 1.5122, 0.2697, -0.2948], [0.7376, -0.6955, 0.4331, -0.5034, -0.6284, 0.156, 0.4982, 0.2045, 0.5726], [0.6769, -0.937, 0.4492, -0.4381, -1.086, 1.9619, 0.2122, 0.4283, -0.5878], [-1.3498, 1.3035, -0.6098, -0.1985, 1.7363, -0.7194, -1.1986, -0.7974, 0.0423], [0.5935, -0.1155, -0.9799, -1.4127, -0.5017, 1.6935, -0.5468, -1.3415, -0.3881], [-0.3723, -0.9746, 1.7581, 1.7975, -1.0711, -0.3512, 0.9074, 0.2686, 1.066], [0.4715, -0.9443, 0.7894, -0.3217, 0.6034, 0.9838, 0.0053, -0.3213, -0.8621], [-0.1152, -0.912, 0.249, -0.6439, -0.9376, 0.7312, -0.0574, 1.3318, 0.5639], [-0.4768, 0.1963, -0.5803, -0.0043, 3.0021, -0.4262, -0.6858, -1.4325, -0.1546], [0.022, -0.6781, 2.3546, 1.2655, -0.693, -0.6853, 0.6261, -1.3673, 0.146], [0.0448, 0.9807, -0.3893, -0.1179, 1.0746, -0.8413, -0.2349, -0.8524, -0.0033], [-1.019, -0.9844, 0.5131, -1.243, -0.9194, 1.2535, -1.6803, 0.277, -0.8606], [-1.4247, 2.2108, -1.0664, -1.4661, 1.4492, 0.3603, -2.0641, -1.8019, -1.1092], [0.5578, -1.1379, 1.7085, 1.6413, -0.4399, -0.6779, 1.2937, -0.7863, 0.7133], [-0.7508, 0.4103, -0.1591, -0.5118, -0.3862, 0.4157, -0.6023, 0.193, -1.5775], [0.4938, -1.0407, -1.0947, -0.5222, -1.1752, 0.5098, 0.5456, 0.7971, 0.1217], [0.2833, -0.1332, -0.6254, 0.6283, -0.2606, -0.1048, 0.2176, -0.4154, -0.7048], [0.0864, -0.7949, 0.911, 3.0801, -0.2273, -0.7409, 1.5901, -0.2722, 0.9457], [-1.1511, 0.2637, -0.5794, -0.294, -0.3913, 0.6244, 0.0604, 2.2582, -0.4693], [-0.6554, -0.5102, -0.2554, 0.7553, -1.1159, 0.1994, -0.1665, -0.0699, 0.0111], [-0.2934, 1.0297, -0.9628, -0.3874, 1.2479, -0.7875, -0.3675, 0.3465, -0.8182], [0.1838, 0.3438, -0.1386, 1.4812, -0.3415, -1.0636, 0.9128, 0.4223, 0.8969], [-0.3945, -0.5365, 0.895, 0.0448, -0.7471, 0.9223, 0.3057, 2.1537, -0.0688], [0.1361, -1.048, -0.8223, -0.4427, -1.1752, 0.9161, 0.5676, 2.1516, 1.8032], [0.5061, 0.3938, -1.2885, -0.408, -0.5204, -0.9927, -0.0981, -0.2238, -0.8421], [1.1163, -0.2852, 0.0714, 0.7264, 0.297, -0.3953, 0.8166, -1.7725, 1.5134], [0.6252, -0.8483, 0.6043, -0.0009, -0.4346, -0.5745, 1.2537, 1.9452, 1.3621], [-0.5335, -0.6803, 1.2779, 0.8939, -1.0554, 2.4393, 0.2239, 0.2392, -0.1935], [0.1674, 1.4011, -0.6782, -0.7377, 1.3902, -1.1256, -0.6907, -1.2481, -0.2874], [-0.8346, 1.0432, -0.3376, 0.1928, 0.4014, -0.12, -0.4965, 0.0135, -0.9534], [-1.533, 2.3518, -0.8685, 0.2387, 0.5311, -0.6495, -1.1312, -0.4638, -1.4247], [0.1133, -1.2995, 0.4499, 1.5308, -1.0434, 0.1493, 1.9293, 0.897, 3.161], [-0.1586, 0.3604, -0.5677, -1.4523, 1.8365, 0.1618, -1.3027, -0.8278, -0.6938], [-0.2168, 0.4211, 0.4588, 0.9893, -0.1162, -0.7316, 0.1857, -0.6216, 1.8921], [-0.0512, 2.4049, -1.2638, -0.3296, 1.3245, -0.8512, -0.7246, -1.3086, -0.1995], [0.6215, -1.308, 1.7984, 0.5079, -1.0903, -0.4623, 0.8556, 0.4219, -0.345], [-1.7718, 1.8098, -1.1615, -0.9966, 0.3043, 0.5258, -2.0508, 0.65, -1.0489], [4.8225, -0.7865, -1.1069, 0.3612, -0.008, -0.8775, 2.6027, -1.6361, -1.2773], [-1.5709, 1.487, -0.471, -0.5469, 0.1826, -0.8501, -1.1377, 2.2645, 0.2818], [-0.48, -0.9369, 3.0687, 1.8385, -1.0991, -0.191, 0.4079, -0.3079, -1.3945], [0.1324, -0.2846, -0.0035, -0.2884, 1.4492, -0.9629, -0.0686, -0.1754, 1.2054], [-0.3621, 1.0465, -0.3463, -0.6793, -0.032, -0.4876, -0.2433, 0.5623, -0.5154], [-0.2792, 0.558, -1.2677, -0.8485, 0.9037, -0.877, -1.0082, -0.0618, 1.443], [-0.0565, 0.4468, -0.0757, 1.1722, -0.0204, -0.9769, 0.4419, 0.4541, 0.4144], [0.5421, -0.5241, 1.5547, 0.1459, 0.5789, -0.7801, 0.3094, -1.0595, 0.1026], [-0.8747, 1.4388, -1.0391, -0.0835, 0.8135, -0.538, -1.0701, -0.956, 0.5527], [2.3822, -0.7899, -0.6054, 0.6057, -0.1877, -0.8501, 1.7844, -0.2367, 0.3253], [0.5254, -0.6659, 0.1029, 1.531, 1.677, -0.431, 0.7918, -0.3144, 0.3763], [-0.8931, 0.8098, -0.7172, -0.9021, 2.3502, -0.5498, -1.1861, -0.0447, 1.1613]]};
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function randn(r){let u=0;while(!u)u=r();const v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+function jacobi(A0){
+  const n=A0.length,a=A0.map(r=>r.slice()),V=[];
+  for(let i=0;i<n;i++){V.push(new Array(n).fill(0));V[i][i]=1}
+  for(let sw=0;sw<100;sw++){
+    let off=0;for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)off+=a[i][j]*a[i][j];
+    if(off<1e-24)break;
+    for(let p=0;p<n-1;p++)for(let q=p+1;q<n;q++){
+      if(Math.abs(a[p][q])<1e-300)continue;
+      const th=(a[q][q]-a[p][p])/(2*a[p][q]);
+      const t=(th>=0?1:-1)/(Math.abs(th)+Math.sqrt(th*th+1));
+      const c=1/Math.sqrt(t*t+1),s=t*c;
+      for(let k=0;k<n;k++){const x=a[k][p],y=a[k][q];a[k][p]=c*x-s*y;a[k][q]=s*x+c*y}
+      for(let k=0;k<n;k++){const x=a[p][k],y=a[q][k];a[p][k]=c*x-s*y;a[q][k]=s*x+c*y}
+      for(let k=0;k<n;k++){const x=V[k][p],y=V[k][q];V[k][p]=c*x-s*y;V[k][q]=s*x+c*y}
+    }
+  }
+  const idx=[...Array(n).keys()].sort((i,j)=>a[j][j]-a[i][i]);
+  return {vals:idx.map(i=>a[i][i]),vecs:idx.map(i=>V.map(r=>r[i]))};
+}
+// PCA on rows of X (centers the columns; divides by n, like StandardScaler/explained ratios)
+function pca(X){
+  const n=X.length,d=X[0].length,mean=new Array(d).fill(0);
+  X.forEach(r=>r.forEach((v,j)=>mean[j]+=v/n));
+  const Z=X.map(r=>r.map((v,j)=>v-mean[j]));
+  const C=[];for(let i=0;i<d;i++){C.push(new Array(d).fill(0))}
+  Z.forEach(r=>{for(let i=0;i<d;i++)for(let j=0;j<d;j++)C[i][j]+=r[i]*r[j]/n});
+  const e=jacobi(C);
+  const vecs=e.vecs.map(v=>{let m=0;v.forEach((x,i)=>{if(Math.abs(x)>Math.abs(v[m]))m=i});return v[m]<0?v.map(x=>-x):v});
+  const total=e.vals.reduce((s,v)=>s+v,0);
+  return {mean,Z,vals:e.vals,vecs,ratio:e.vals.map(v=>v/total),total,
+          scores:Z.map(r=>vecs.map(v=>v.reduce((s,w,j)=>s+w*r[j],0)))};
+}
+function silhouette(P,lab){
+  const n=P.length,D=(a,b)=>Math.sqrt(a.reduce((s,v,i)=>s+(v-b[i])*(v-b[i]),0));
+  const ks=[...new Set(lab)];let tot=0;
+  for(let i=0;i<n;i++){
+    const m={};ks.forEach(k=>m[k]=[0,0]);
+    for(let j=0;j<n;j++)if(j!==i){m[lab[j]][0]+=D(P[i],P[j]);m[lab[j]][1]++}
+    const a=m[lab[i]][1]?m[lab[i]][0]/m[lab[i]][1]:0;
+    let b=Infinity;ks.forEach(k=>{if(k!==lab[i]&&m[k][1])b=Math.min(b,m[k][0]/m[k][1])});
+    tot+=m[lab[i]][1]?(b-a)/Math.max(a,b):0;
+  }
+  return tot/n;
+}
+// toy data
+const TOY=(()=>{const r=mulberry32(383),o=[];
+  for(let i=0;i<24;i++){const a=randn(r),b=randn(r);
+    o.push([Math.max(30,Math.min(100,Math.round(70+10*a+3*b))),Math.max(30,Math.min(100,Math.round(68+9*a-3.5*b)))])}
+  return o})();
+const HRS=(()=>{const r=mulberry32(11),o=[];
+  for(let i=0;i<30;i++){const h=Math.max(0.5,Math.min(9.5,5+1.8*randn(r)));
+    o.push([h,Math.max(0,Math.min(1000,500+60*(h-5)+75*randn(r)))])}
+  return o})();
+const REAL=pca(DATA.X);
+</script>
+
+<script id="ui">
+"use strict";
+const $=id=>document.getElementById(id);
+const COL=['#0072b2','#d55e00','#009e73'],BLUE='#0072b2',ORANGE='#d55e00',INK='#1d2330',GRID='#e5e8ef';
+const pct=(x,d=1)=>(100*x).toFixed(d)+'%';
+function AS(cv,n,wd){return cv.parentElement.clientWidth<600?n:wd}
+function setup(cv,asp,maxw){
+  const dpr=window.devicePixelRatio||1,w=Math.min(cv.parentElement.clientWidth,maxw||9999),h=Math.round(w*asp);
+  cv.style.width=w+'px';cv.style.height=h+'px';cv.width=w*dpr;cv.height=h*dpr;
+  const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,h);
+  c.font='12px system-ui,sans-serif';return{c,w,h};
+}
+function text(c,s,x,y,o={}){c.save();c.fillStyle=o.color||INK;c.textAlign=o.align||'left';c.textBaseline=o.base||'alphabetic';
+  if(o.font)c.font=o.font;if(o.rot){c.translate(x,y);c.rotate(o.rot);c.fillText(s,0,0)}else c.fillText(s,x,y);c.restore()}
+function line(c,x1,y1,x2,y2,col,w,dash){c.save();c.strokeStyle=col;c.lineWidth=w||1;if(dash)c.setLineDash(dash);c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();c.restore()}
+function dot(c,x,y,r,fill,stroke){c.beginPath();c.arc(x,y,r,0,7);if(fill){c.fillStyle=fill;c.fill()}if(stroke){c.strokeStyle=stroke;c.lineWidth=1;c.stroke()}}
+function marker(c,shape,x,y,r,fill){c.beginPath();
+  if(shape===0)c.arc(x,y,r,0,7);
+  else if(shape===1)c.rect(x-r,y-r,2*r,2*r);
+  else{c.moveTo(x,y-r*1.2);c.lineTo(x+r*1.1,y+r*0.9);c.lineTo(x-r*1.1,y+r*0.9);c.closePath()}
+  c.fillStyle=fill;c.fill();c.strokeStyle='#fff';c.lineWidth=1;c.stroke()}
+
+/* ---------- Section 1 and 2: toy angle explorer ---------- */
+const toyPCA=pca(TOY);
+let toyBest=(()=>{const v=toyPCA.vecs[0];let a=Math.atan2(v[1],v[0])*180/Math.PI;a=((a%180)+180)%180;return a})();
+let toySel=0;
+const toyVarTotal=toyPCA.total;
+function keptAt(deg){const t=deg*Math.PI/180,u=[Math.cos(t),Math.sin(t)];
+  const v=toyPCA.Z.reduce((s,r)=>{const p=r[0]*u[0]+r[1]*u[1];return s+p*p},0)/TOY.length;return v/toyVarTotal}
+let toyGeo={};
+function drawToy(){
+  const deg=+$('ang').value,t=deg*Math.PI/180,u=[Math.cos(t),Math.sin(t)];
+  const {c,w,h}=setup($('toy'),1,520);
+  const L=46,T=12,R=12,B=44,s=Math.min(w-L-R,h-T-B)/70;
+  const X=x=>L+(x-30)*s,Y=y=>h-B-(y-30)*s;
+  toyGeo={X,Y,s,L,T,h,B};
+  for(let v=30;v<=100;v+=10){line(c,X(v),Y(30),X(v),Y(100),GRID);line(c,X(30),Y(v),X(100),Y(v),GRID);
+    text(c,v,X(v),h-B+16,{align:'center'});text(c,v,L-8,Y(v)+4,{align:'right'})}
+  text(c,'Math score',L+35*s,h-8,{align:'center'});text(c,'Physics score',14,T+35*s,{align:'center',rot:-Math.PI/2});
+  const m=toyPCA.mean,cx=X(m[0]),cy=Y(m[1]);
+  c.save();c.beginPath();c.rect(L,T,70*s,70*s);c.clip();
+  if($('showpc2').checked)line(c,cx+400*u[1],cy+400*u[0],cx-400*u[1],cy-400*u[0],'#8a8f98',1.5,[5,4]);
+  line(c,cx-400*u[0],cy+400*u[1],cx+400*u[0],cy-400*u[1],BLUE,2.5);
+  c.restore();
+  TOY.forEach((p,i)=>{
+    const z=[p[0]-m[0],p[1]-m[1]],tt=z[0]*u[0]+z[1]*u[1],pr=[m[0]+tt*u[0],m[1]+tt*u[1]];
+    if($('showproj').checked){line(c,X(p[0]),Y(p[1]),X(pr[0]),Y(pr[1]),ORANGE,1.5);dot(c,X(pr[0]),Y(pr[1]),3,BLUE)}
+    dot(c,X(p[0]),Y(p[1]),i===toySel?7:4.5,i===toySel?'#ffd400':'#333',i===toySel?'#000':null);
+  });
+  dot(c,cx,cy,4,'#fff','#000');text(c,'mean',cx-8,cy+18,{font:'11px system-ui',align:'right'});
+  const k=keptAt(deg);
+  $('angv').textContent=deg;$('kept').textContent=pct(k);$('lost').textContent=pct(1-k);
+  $('bestinfo').innerHTML='Best angle: <b>'+toyBest.toFixed(1)+'&deg;</b> (PC1) keeps <b>'+pct(keptAt(toyBest))+'</b>. Total spread = '+toyVarTotal.toFixed(1)+' (squared points).';
+  drawCurve(deg);fillWeights(deg);
+}
+function drawCurve(deg){
+  const {c,w,h}=setup($('curve'),0.82,560),L=48,T=14,R=14,B=44,pw=w-L-R,ph=h-T-B;
+  const X=a=>L+a/180*pw,Y=v=>T+(1-v)*ph;
+  for(let v=0;v<=1.0001;v+=0.25){line(c,L,Y(v),L+pw,Y(v),GRID);text(c,Math.round(v*100)+'%',L-6,Y(v)+4,{align:'right'})}
+  for(let a=0;a<=180;a+=45){text(c,a+'°',X(a),h-B+16,{align:'center'})}
+  text(c,'Angle of the line',L+pw/2,h-8,{align:'center'});text(c,'Spread kept',13,T+ph/2,{align:'center',rot:-Math.PI/2});
+  c.beginPath();for(let a=0;a<=180;a+=1){const x=X(a),y=Y(keptAt(a));a?c.lineTo(x,y):c.moveTo(x,y)}
+  c.strokeStyle=BLUE;c.lineWidth=2.5;c.stroke();
+  dot(c,X(toyBest),Y(keptAt(toyBest)),6,'#fff',BLUE);text(c,'PC1',X(toyBest)+8,Y(keptAt(toyBest))-6,{color:BLUE});
+  dot(c,X(deg),Y(keptAt(deg)),6,ORANGE);
+}
+function fillWeights(deg){
+  const t=deg*Math.PI/180,wm=Math.cos(t),wp=Math.sin(t),m=toyPCA.mean,p=TOY[toySel];
+  const sc=wm*(p[0]-m[0])+wp*(p[1]-m[1]);
+  $('wt').innerHTML='Current weights: <b>'+wm.toFixed(2)+'</b> on Math, <b>'+wp.toFixed(2)+'</b> on Physics. (PC1 at '+toyBest.toFixed(0)+'&deg; has weights '+Math.cos(toyBest*Math.PI/180).toFixed(2)+' and '+Math.sin(toyBest*Math.PI/180).toFixed(2)+'.)';
+  $('stu').innerHTML='Student #'+(toySel+1)+': Math '+p[0]+', Physics '+p[1]+' (class means '+m[0].toFixed(1)+' and '+m[1].toFixed(1)+') &rarr; score on this line = '
+    +wm.toFixed(2)+'&times;('+(p[0]-m[0]).toFixed(1)+') + '+wp.toFixed(2)+'&times;('+(p[1]-m[1]).toFixed(1)+') = <b>'+sc.toFixed(1)+'</b>';
+  let r;const same=wm*wp>0,ratio=Math.min(Math.abs(wm),Math.abs(wp))/Math.max(Math.abs(wm),Math.abs(wp));
+  if(same&&ratio>0.6)r='Both weights have the same sign and are similar in size: one reasonable reading is an average of the two, "overall performance."';
+  else if(!same&&ratio>0.6)r='The weights have opposite signs and similar sizes: one reasonable reading is a contrast, "Math compared with Physics."';
+  else r='One weight is much larger than the other: this line is mostly one subject.';
+  $('reading').innerHTML='<i>'+r+'</i>';
+}
+$('ang').addEventListener('input',drawToy);
+$('showproj').addEventListener('change',drawToy);$('showpc2').addEventListener('change',drawToy);
+$('snap').addEventListener('click',()=>{$('ang').value=Math.round(toyBest);drawToy()});
+$('toy').addEventListener('click',e=>{const r=$('toy').getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+  let b=-1,bd=1e9;TOY.forEach((p,i)=>{const d=Math.hypot(toyGeo.X(p[0])-x,toyGeo.Y(p[1])-y);if(d<bd){bd=d;b=i}});
+  if(bd<20){toySel=b;drawToy()}});
+
+/* ---------- Section 3: scaling ---------- */
+function drawScale(){
+  const e=+$('mul').value,mul=Math.pow(10,e);$('mulv').textContent=mul>=0.995?'1 (points)':mul.toPrecision(2);
+  const raw=HRS.map(p=>[p[0],p[1]*mul]),pr=pca(raw);
+  const sd=j=>Math.sqrt(raw.reduce((s,r)=>s+Math.pow(r[j]-pr.mean[j],2),0)/raw.length);
+  const stdz=raw.map(r=>[(r[0]-pr.mean[0])/sd(0),(r[1]-pr.mean[1])/sd(1)]),ps=pca(stdz);
+  panel($('raw'),raw,pr,false);panel($('std'),stdz,ps,true);
+  const deg=v=>{let a=Math.atan2(v[1],v[0])*180/Math.PI;return((a%180)+180)%180};
+  $('rawinfo').innerHTML='PC1 weights: hours <b>'+Math.abs(pr.vecs[0][0]).toFixed(2)+'</b>, exam <b>'+Math.abs(pr.vecs[0][1]).toFixed(2)+'</b> &middot; keeps <b>'+pct(pr.ratio[0])+'</b> of the variance';
+  $('stdinfo').innerHTML='PC1 weights: hours <b>'+Math.abs(ps.vecs[0][0]).toFixed(2)+'</b>, exam <b>'+Math.abs(ps.vecs[0][1]).toFixed(2)+'</b> &middot; keeps <b>'+pct(ps.ratio[0])+'</b> of the variance';
+}
+function panel(cv,P,pc,isStd){
+  const {c,w,h}=setup(cv,1,440);
+  const m=pc.mean,xs=P.map(p=>p[0]-m[0]),ys=P.map(p=>p[1]-m[1]);
+  const half=Math.max(Math.max(...xs.map(Math.abs)),Math.max(...ys.map(Math.abs)))*1.15;
+  const s=Math.min(w,h)/2/half,cx=w/2,cy=h/2;
+  line(c,0,cy,w,cy,GRID);line(c,cx,0,cx,h,GRID);
+  P.forEach(p=>dot(c,cx+(p[0]-m[0])*s,cy-(p[1]-m[1])*s,3.8,'#333'));
+  const v=pc.vecs[0],len=Math.sqrt(pc.vals[0])*2.2*s;
+  line(c,cx-v[0]*len,cy+v[1]*len,cx+v[0]*len,cy-v[1]*len,ORANGE,3);
+  text(c,'PC1',cx+v[0]*len*0.9+6,cy-v[1]*len*0.9-6,{color:ORANGE,font:'bold 12px system-ui'});
+  text(c,isStd?'hours (std units) →':'hours → (1 pixel ≈ '+(1/s).toPrecision(2)+' hours)',w-6,cy-6,{align:'right',font:'11px system-ui'});
+  text(c,isStd?'↑ exam score (std units)':'↑ exam score (units: '+(1/s).toPrecision(2)+' per pixel)',cx+6,14,{font:'11px system-ui'});
+}
+$('mul').addEventListener('input',drawScale);
+
+/* ---------- Section 4: scree ---------- */
+const cum=(()=>{let s=0;return REAL.ratio.map(r=>s+=r)})();
+function needed(l){for(let i=0;i<cum.length;i++)if(cum[i]>=l-1e-9)return i+1;return cum.length}
+function drawScree(){
+  const k=+$('k').value,n=REAL.ratio.length,{c,w,h}=setup($('scree'),AS($('scree'),0.8,0.5),960),L=52,T=16,R=60,B=42,pw=w-L-R,ph=h-T-B;
+  const Y=v=>T+(1-v)*ph,bw=pw/n,X=i=>L+bw*(i+0.5);
+  for(let v=0;v<=1.0001;v+=0.2){line(c,L,Y(v),L+pw,Y(v),GRID);text(c,Math.round(v*100)+'%',L-6,Y(v)+4,{align:'right'})}
+  [[0.8,'80%'],[0.9,'90%'],[0.95,'95%']].forEach(([l,t])=>{line(c,L,Y(l),L+pw,Y(l),'#999',1,[5,4]);text(c,t,L+pw+6,Y(l)+4,{color:'#555'})});
+  REAL.ratio.forEach((r,i)=>{c.fillStyle=i<k?BLUE:'#c5cbd6';c.fillRect(X(i)-bw*0.3,Y(r),bw*0.6,Y(0)-Y(r));text(c,'PC'+(i+1),X(i),h-B+16,{align:'center'})});
+  c.beginPath();cum.forEach((v,i)=>{i?c.lineTo(X(i),Y(v)):c.moveTo(X(i),Y(v))});c.strokeStyle=ORANGE;c.lineWidth=2;c.stroke();
+  cum.forEach((v,i)=>{dot(c,X(i),Y(v),i<k?5:3.5,i<k?ORANGE:'#fff',ORANGE);if(i<k)text(c,pct(v,0),X(i),Y(v)-9,{align:'center',color:ORANGE,font:'bold 11px system-ui'})});
+  text(c,'Bars: each component. Line: running total.',L,h-6,{font:'12px system-ui',color:'#555'});
+  $('kv').textContent=k;$('vk').textContent=pct(cum[k-1]);$('vl').textContent=pct(1-cum[k-1]);
+  $('need').innerHTML='Components needed: <b>'+needed(0.8)+'</b> for 80%, <b>'+needed(0.9)+'</b> for 90%, <b>'+needed(0.95)+'</b> for 95% (out of '+n+').';
+}
+(function(){let h='<tr><th>Component</th><th>Share of variance</th><th>Running total</th></tr>';
+  REAL.ratio.forEach((r,i)=>h+='<tr><td>PC'+(i+1)+'</td><td>'+pct(r)+'</td><td>'+pct(cum[i])+'</td></tr>');$('vtab').innerHTML=h})();
+$('k').addEventListener('input',drawScree);
+document.querySelectorAll('.lvl').forEach(b=>b.addEventListener('click',()=>{$('k').value=needed(+b.dataset.l);drawScree()}));
+
+/* ---------- Section 5: loadings ---------- */
+let flipSign=1;
+(function(){let h='';for(let i=0;i<REAL.vals.length;i++)h+='<option value="'+i+'">PC'+(i+1)+' ('+pct(REAL.ratio[i])+')</option>';$('lpc').innerHTML=h})();
+function drawLoad(){
+  const i=+$('lpc').value,v=REAL.vecs[i].map(x=>x*flipSign),F=DATA.features,{c,w,h}=setup($('load'),AS($('load'),0.95,0.5),960);
+  const L=150,R=50,T=14,B=26,pw=w-L-R,rh=(h-T-B)/F.length,mx=0.75,X=x=>L+pw/2+x/mx*pw/2;
+  for(let g=-0.6;g<=0.61;g+=0.3){line(c,X(g),T,X(g),h-B,GRID);text(c,g.toFixed(1),X(g),h-8,{align:'center'})}
+  line(c,X(0),T,X(0),h-B,'#555',1.5);
+  v.forEach((x,j)=>{const y=T+j*rh+rh*0.15,hh=rh*0.7;c.fillStyle=x>=0?BLUE:ORANGE;c.fillRect(Math.min(X(0),X(x)),y,Math.abs(X(x)-X(0)),hh);
+    text(c,F[j],L-8,y+hh/2+4,{align:'right'});text(c,(x>=0?'+':'')+x.toFixed(2),x>=0?X(x)+5:X(x)-5,y+hh/2+4,{align:x>=0?'left':'right',font:'11px system-ui'})});
+  const o=v.map((x,j)=>[Math.abs(x),x,F[j]]).sort((a,b)=>b[0]-a[0]).slice(0,3).map(a=>a[2]+' ('+(a[1]>=0?'+':'')+a[1].toFixed(2)+')').join(', ');
+  const ss=v.reduce((s,x)=>s+x*x,0);
+  $('ltxt').innerHTML='PC'+(i+1)+' keeps <b>'+pct(REAL.ratio[i])+'</b> of the variance. Largest weights: <b>'+o+'</b>. The weights squared add to <b>'+ss.toFixed(2)+'</b> (each component is a unit-length direction). PC'+(i+1)+' score = '+v.map((x,j)=>(x>=0?'+':'')+x.toFixed(2)+'&times;'+F[j]).slice(0,3).join(' ')+' + ...';
+}
+$('lpc').addEventListener('change',drawLoad);$('flip').addEventListener('click',()=>{flipSign*=-1;drawLoad()});
+
+/* ---------- Section 6: boards in 2D ---------- */
+(function(){let h='';for(let i=0;i<REAL.vals.length;i++)h+='<option value="'+i+'">PC'+(i+1)+'</option>';$('px').innerHTML=h;$('py').innerHTML=h;$('py').value=1})();
+const SIL9=silhouette(DATA.X,DATA.cluster);let scPts=[];
+function drawSc(){
+  const a=+$('px').value,b=+$('py').value,S=REAL.scores,{c,w,h}=setup($('sc'),AS($('sc'),0.95,0.6),960),L=56,R=16,T=14,B=44;
+  const xs=S.map(r=>r[a]),ys=S.map(r=>r[b]),pad=0.5;
+  const x0=Math.min(...xs)-pad,x1=Math.max(...xs)+pad,y0=Math.min(...ys)-pad,y1=Math.max(...ys)+pad;
+  const X=x=>L+(x-x0)/(x1-x0)*(w-L-R),Y=y=>h-B-(y-y0)/(y1-y0)*(h-T-B);
+  for(let g=Math.ceil(x0);g<=x1;g++){line(c,X(g),T,X(g),h-B,GRID);text(c,g,X(g),h-B+16,{align:'center'})}
+  for(let g=Math.ceil(y0);g<=y1;g++){line(c,L,Y(g),w-R,Y(g),GRID);text(c,g,L-7,Y(g)+4,{align:'right'})}
+  if(x0<0&&x1>0)line(c,X(0),T,X(0),h-B,'#888',1.2);if(y0<0&&y1>0)line(c,L,Y(0),w-R,Y(0),'#888',1.2);
+  text(c,'PC'+(a+1)+' ('+pct(REAL.ratio[a],0)+' of variance)',L+(w-L-R)/2,h-8,{align:'center'});
+  text(c,'PC'+(b+1)+' ('+pct(REAL.ratio[b],0)+')',14,T+(h-T-B)/2,{align:'center',rot:-Math.PI/2});
+  const col=$('colorc').checked;scPts=[];
+  S.forEach((r,i)=>{const k=DATA.cluster[i],px=X(r[a]),py=Y(r[b]);scPts.push([px,py,i]);
+    marker(c,col?k:0,px,py,5.5,col?COL[k]:'#555')});
+  if(col){[0,1,2].forEach(k=>{const n=DATA.cluster.filter(x=>x===k).length;marker(c,k,w-R-120,T+14+k*20,5,COL[k]);text(c,'cluster '+k+' ('+n+' boards)',w-R-108,T+18+k*20)})}
+  const sil2=silhouette(S.map(r=>[r[a],r[b]]),DATA.cluster);
+  $('sil').innerHTML='Average silhouette of the same 3 clusters: in all 9 features <b>'+SIL9.toFixed(3)+'</b>; measured only in the 2 components shown <b>'+sil2.toFixed(3)+'</b>.'
+    +(sil2>SIL9+0.02?' The 2D view looks better separated than the full 9-feature data.':(sil2<SIL9-0.02?' Here the 2D view looks <i>less</i> separated than the full 9-feature data.':' The two views agree closely.'));
+}
+$('px').addEventListener('change',drawSc);$('py').addEventListener('change',drawSc);$('colorc').addEventListener('change',drawSc);
+$('sc').addEventListener('mousemove',e=>{const r=$('sc').getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+  let best=null,bd=14;scPts.forEach(p=>{const d=Math.hypot(p[0]-x,p[1]-y);if(d<bd){bd=d;best=p}});
+  const t=$('tip');if(best){const i=best[2],a=+$('px').value,b=+$('py').value;t.style.display='block';t.style.left=(e.clientX+12)+'px';t.style.top=(e.clientY+12)+'px';
+    t.innerHTML='<b>'+DATA.boards[i]+'</b><br>cluster '+DATA.cluster[i]+'<br>PC'+(a+1)+' = '+REAL.scores[i][a].toFixed(2)+', PC'+(b+1)+' = '+REAL.scores[i][b].toFixed(2)}else t.style.display='none'});
+$('sc').addEventListener('mouseleave',()=>$('tip').style.display='none');
+
+/* ---------- Section 7: reconstruction ---------- */
+(function(){let h='';DATA.boards.forEach((b,i)=>h+='<option value="'+i+'">'+b+'</option>');$('rb').innerHTML=h;$('rb').value=DATA.boards.indexOf('12 BRONX')>=0?DATA.boards.indexOf('12 BRONX'):0})();
+function recon(i,k){const z=REAL.Z[i],out=new Array(z.length).fill(0);
+  for(let j=0;j<k;j++){const v=REAL.vecs[j],s=v.reduce((a,w,q)=>a+w*z[q],0);v.forEach((w,q)=>out[q]+=s*w)}return out}
+function drawRec(){
+  const i=+$('rb').value,k=+$('rk').value,z=REAL.Z[i],r=recon(i,k),F=DATA.features,{c,w,h}=setup($('rec'),AS($('rec'),1.0,0.55),960);
+  $('rkv').textContent=k;
+  const L=50,R=14,T=14,B=100,pw=w-L-R,ph=h-T-B,mx=Math.max(3,...z.map(Math.abs))+0.3,Y=v=>T+(1-(v+mx)/(2*mx))*ph,bw=pw/F.length;
+  for(let g=-Math.floor(mx);g<=mx;g++){line(c,L,Y(g),L+pw,Y(g),g?GRID:'#555',g?1:1.5);text(c,g,L-7,Y(g)+4,{align:'right'})}
+  F.forEach((f,j)=>{const x=L+bw*j+bw*0.2,ww=bw*0.6;c.fillStyle=BLUE;c.globalAlpha=0.35;c.fillRect(x,Math.min(Y(0),Y(z[j])),ww,Math.abs(Y(z[j])-Y(0)));c.globalAlpha=1;
+    c.strokeStyle=ORANGE;c.lineWidth=2.5;c.strokeRect(x+3,Math.min(Y(0),Y(r[j])),ww-6,Math.abs(Y(r[j])-Y(0)));
+    text(c,f,L+bw*(j+0.5)+6,h-B+14,{align:'right',rot:-0.7,font:'11px system-ui'})});
+  text(c,'Blue fill = true value; orange outline = rebuilt from '+k+' component'+(k>1?'s':'')+'.',L,h-24,{font:'12px system-ui',color:'#555'});text(c,'Units: standard deviations from the board average.',L,h-8,{font:'12px system-ui',color:'#555'});
+  const err=z.reduce((s,v,q)=>s+Math.pow(v-r[q],2),0);
+  const avg=REAL.Z.reduce((s,_,b)=>{const rr=recon(b,k);return s+REAL.Z[b].reduce((a,v,q)=>a+Math.pow(v-rr[q],2),0)},0)/REAL.Z.length;
+  $('rinfo').innerHTML='<b>'+DATA.boards[i]+'</b>: squared error across its 9 features = <b>'+err.toFixed(2)+'</b>. Average over all boards: <b>'+avg.toFixed(2)+'</b> out of a total variation of <b>'+REAL.total.toFixed(2)+'</b> per board, i.e. <b class="lose">'+pct(avg/REAL.total)+' lost</b> (= 1 &minus; '+pct(cum[k-1])+' kept).';
+}
+$('rb').addEventListener('change',drawRec);$('rk').addEventListener('input',drawRec);
+
+/* ---------- Section 8 ---------- */
+(function(){const d=REAL.vals.length;
+  $('fsel').innerHTML='On this data, each standardized feature has variance 1, so the total is '+d+'. Keeping any 2 of the '+d+' original features keeps at most '+pct(2/d)+' of the total variance (and exactly that if we ignore how they overlap). Two principal components keep <b>'+pct(cum[1])+'</b>. Variance is only one yardstick: feature selection keeps features you can name, and PCA components are mixtures you must interpret.'})();
+
+/* ---------- Quiz ---------- */
+const QS=[
+ {q:'What does PC1 point along?',o:['The feature with the highest average value','The direction in which the data vary the most','The direction that best predicts the label','The first column of the table'],a:1,e:'PC1 is the direction of largest variance. PCA never looks at a label, so it is not chosen to predict anything.'},
+ {q:'PC1 and PC2 together explain 60% of the variance. What does that mean?',o:['A model using them will be 60% accurate','They hold 60% of the total spread of the data; the rest is discarded','60% of the boards are correctly clustered','Their weights add up to 0.6'],a:1,e:'Explained variance measures retained spread, not accuracy or correctness of any later model.'},
+ {q:'You change the exam score from points to hundreds of points and run PCA on the raw columns. What happens?',o:['Nothing; PCA ignores units','PC1 can change, because the spread depends on the units','The variance explained becomes exactly 100%','PCA stops working'],a:1,e:'Raw PCA follows whichever column has the largest numbers. Standardizing first removes that dependence on units.'},
+ {q:'In a 2D PCA plot two clusters overlap. What can you conclude?',o:['They are not separable in the original features','They overlap in this view; they may or may not be separable using all the features','The clustering algorithm failed','PCA should be rerun without scaling'],a:1,e:'A 2D view drops the other components. Overlap in the view is not proof of overlap in the full data, and clean separation in the view can overstate the real separation.'},
+ {q:'A classmate says their PC1 loadings are the exact opposite sign of yours. What is the best response?',o:['One of you made a mistake','Both are valid; flipping all signs gives the same direction','Re-run with a different random seed until the signs match','The data must be different'],a:1,e:'The sign of a component is arbitrary. Compare the pattern of which features go together and which oppose.'},
+ {q:'Compared with keeping 2 of the original features, PCA’s first 2 components:',o:['Are always easier to explain','Are new columns, each mixing all the original features','Always keep 100% of the information','Use the labels to choose the features'],a:1,e:'Components are weighted combinations of every feature. They can keep more variance in fewer columns, but they are harder to name.'}
+];
+(function(){let h='';QS.forEach((q,i)=>{h+='<div class="q"><p>'+(i+1)+'. '+q.q+'</p>';q.o.forEach((o,j)=>h+='<label><input type="radio" name="q'+i+'" value="'+j+'"> '+o+'</label>');h+='<div class="fb" id="fb'+i+'"></div></div>'});$('quiz').innerHTML=h;
+  QS.forEach((q,i)=>document.querySelectorAll('input[name=q'+i+']').forEach(r=>r.addEventListener('change',()=>{
+    const ok=+r.value===q.a;$('fb'+i).innerHTML='<span class="'+(ok?'ok':'bad')+'">'+(ok?'Correct. ':'Not quite. ')+'</span>'+q.e})))})();
+
+function drawAll(){drawToy();drawScale();drawScree();drawLoad();drawSc();drawRec()}
+drawAll();
+let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(drawAll,120)});
+</script>
+</body>
+</html>
