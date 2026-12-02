@@ -58,14 +58,14 @@ code{background:#eef1f6;padding:1px 5px;border-radius:4px;font-size:90%}
 <p>Play with the ideas behind principal component analysis before (or after) you use it in the notebook. Everything on this page runs in your browser. Nothing to install.</p>
 </div></header>
 <nav><div class="in">
-<a href="#s1">1. Best direction</a><a href="#s2">2. Weights</a><a href="#s3">3. Scaling</a><a href="#s4">4. Variance kept</a><a href="#s5">5. Loadings</a><a href="#s6">6. Boards in 2D</a><a href="#s7">7. Information lost</a><a href="#s8">8. PCA vs feature selection</a><a href="#s9">9. Check yourself</a>
+<a href="#s1">1. Best direction</a><a href="#s2">2. Scaling</a><a href="#s3">3. Variance kept</a><a href="#s4">4. Loadings</a><a href="#s5">5. Boards in 2D</a><a href="#keys">Key ideas</a>
 </div></nav>
 <main>
 
 <section id="s0">
 <h2>What PCA does, in one paragraph</h2>
 <p class="lead">You have many columns, and some of them move together. PCA builds <b>new columns</b>, called <b>principal components</b>, each a weighted combination of the original columns. The first one (PC1) points in the direction where the data spread out the most. The second (PC2) is the most spread-out direction that is perpendicular to PC1, and so on. If a few components hold most of the spread, you can describe the data with fewer numbers, at the price of losing some information.</p>
-<div class="tip"><b>How to use this page.</b> Sections 1-3 use small made-up data so you can see the geometry. Sections 4-7 use the real NYC 311 community-board data from Lecture 12 (59 boards, 9 standardized features; the numbers are the same ones the notebook produces). Do the <i>Check yourself</i> questions at the end.</div>
+<div class="tip"><b>How to use this page.</b> Sections 1-2 use small made-up data so you can see the geometry. Sections 3-5 use the real NYC 311 community-board data from Lecture 12 (59 boards, 9 standardized features; the same numbers the notebook produces).</div>
 </section>
 
 <section id="s1">
@@ -88,22 +88,12 @@ code{background:#eef1f6;padding:1px 5px;border-radius:4px;font-size:90%}
     </div>
   </div>
 </div>
+<div class="card"><div class="readout" id="wt"></div><div class="readout" id="reading"></div></div>
 <div class="note"><b>Notice:</b> kept + lost is always the same total. So <i>maximizing the spread kept</i> and <i>minimizing the squared distances lost</i> are the same goal. The curve on the right shows the kept share for every angle; its peak is PC1.</div>
 </section>
 
 <section id="s2">
-<h2>2. A component is a weighted combination</h2>
-<p class="lead">The line's direction gives the weights. For a line at angle &theta;, the score of a student is <code>cos&theta; &times; (Math &minus; mean) + sin&theta; &times; (Physics &minus; mean)</code>. Click a point in the chart above to choose a student.</p>
-<div class="card">
-  <div class="readout" id="wt"></div>
-  <div class="readout" id="stu"></div>
-  <div class="readout" id="reading"></div>
-</div>
-<div class="note"><b>Interpretation is ours, not PCA's.</b> PCA only gives the weights. If both weights have the same sign and similar size, it is reasonable to <i>read</i> the component as "overall performance." If the signs are opposite, it is reasonable to read it as "Math relative to Physics." Always check that the reading makes sense for your data.</div>
-</section>
-
-<section id="s3">
-<h2>3. Why scaling matters</h2>
+<h2>2. Why scaling matters</h2>
 <p class="lead">Hours studied (0-10) and exam score (0-1000 points). PCA looks for the direction of largest <i>spread</i>, and a column measured in big numbers has big spread. Slide the exam-score unit from points down to "tens of points" and watch the left chart. The right chart is the same data after standardizing, and it never changes.</p>
 <div class="ctrl"><label>Exam score multiplied by <b id="mulv">1</b> <input type="range" id="mul" min="-2" max="0" step="0.05" value="0"></label></div>
 <div class="grid2">
@@ -113,8 +103,8 @@ code{background:#eef1f6;padding:1px 5px;border-radius:4px;font-size:90%}
 <div class="note">With the exam score in points, hours studied barely register: PC1 is almost entirely the exam score and the data look like a thin vertical stripe. Change the unit, and the raw answer changes even though nothing about the students changed. Standardizing first puts the columns on comparable scales, so the answer no longer depends on units. <b>Standardizing before PCA is common but not universal.</b> It is a good default when features have different units or very different ranges; if all columns already share a meaningful unit, you may choose not to. Also, correlated features still add up: three similar columns pull on PC1 more than one.</div>
 </section>
 
-<section id="s4">
-<h2>4. How much variance do the components keep?</h2>
+<section id="s3">
+<h2>3. How much variance do the components keep?</h2>
 <p class="lead">Now the real data: 59 NYC community boards, 9 standardized complaint-profile features. Bars show each component's share of the total variance (a scree plot); the line is the running total. Choose how many components to keep.</p>
 <canvas id="scree"></canvas>
 <div class="ctrl">
@@ -132,8 +122,8 @@ code{background:#eef1f6;padding:1px 5px;border-radius:4px;font-size:90%}
 <div class="note"><b>Explained variance is not accuracy.</b> "PC1+PC2 keep 60% of the variance" describes how much of the <i>spread</i> two components capture. It says nothing about whether a model built on them is right 60% of the time.</div>
 </section>
 
-<section id="s5">
-<h2>5. Loadings: what is each component made of?</h2>
+<section id="s4">
+<h2>4. Loadings: what is each component made of?</h2>
 <p class="lead">Each bar is the weight of one original feature in the chosen component. Large weights (either sign) are the features that matter most for that component; opposite signs mean a contrast.</p>
 <div class="ctrl">
   <label>Component: <select id="lpc"></select></label>
@@ -144,8 +134,8 @@ code{background:#eef1f6;padding:1px 5px;border-radius:4px;font-size:90%}
 <div class="note"><b>The sign is arbitrary.</b> Flipping every weight gives an equally valid component (same line, opposite arrow). Your notebook may show the opposite signs from this page; that is fine. Read the <i>pattern</i> (which features go together, which oppose), not the sign.</div>
 </section>
 
-<section id="s6">
-<h2>6. The boards in 2D</h2>
+<section id="s5">
+<h2>5. The boards in 2D</h2>
 <p class="lead">Each marker is a community board, placed by its scores on two components. Colors and shapes are the three k-means clusters from the notebook (K = 3 is a demonstration choice, and the clusters were found using all 9 features, not these two components). Hover a marker for its name.</p>
 <div class="ctrl">
   <label>Horizontal: <select id="px"></select></label>
@@ -159,35 +149,7 @@ code{background:#eef1f6;padding:1px 5px;border-radius:4px;font-size:90%}
 <div class="note"><b>Two cautions.</b> (1) Overlap in a 2D plot does <i>not</i> mean the groups are poorly separated in all 9 dimensions; the picture throws away the other components. (2) The reverse also happens: the 2D picture can look <i>cleaner</i> than the real situation, because squashing the data can pull the groups apart in the view. Compare the two silhouette numbers above.</div>
 </section>
 
-<section id="s7">
-<h2>7. Information lost, made concrete</h2>
-<p class="lead">Pick a board and keep k components. The blue bars are the board's true standardized feature values; the orange outlines are what you can rebuild from only k components. The gap is the information lost.</p>
-<div class="ctrl">
-  <label>Board: <select id="rb"></select></label>
-  <label>Components kept: <b id="rkv">2</b> <input type="range" id="rk" min="1" max="9" value="2"></label>
-</div>
-<canvas id="rec"></canvas>
-<div class="card">
-  <div class="readout" id="rinfo"></div>
-</div>
-<div class="note">With all 9 components the rebuild is exact; with fewer, it smooths each board toward the main patterns. Averaged over all boards, the share of variation lost equals 1 &minus; (variance kept) from section 4. Rebuilding is just "keep only the first k scores and map them back to the original columns."</div>
-</section>
-
-<section id="s8">
-<h2>8. PCA vs feature selection</h2>
-<div class="grid2">
-<div class="card"><b>Feature selection</b><p>Keep some of the <i>original</i> columns and drop the rest. The result is easy to explain ("we kept <code>heat</code> and <code>parking</code>"), but whatever the dropped columns knew is gone.</p></div>
-<div class="card"><b>PCA</b><p>Build <i>new</i> columns that each mix all the originals. It can hold more of the total variation in fewer columns, but a component is harder to explain, and it is built from the features only, with no regard to any label you want to predict.</p></div>
-</div>
-<div class="card"><div class="readout" id="fsel"></div></div>
-</section>
-
-<section id="s9">
-<h2>9. Check yourself</h2>
-<div id="quiz"></div>
-</section>
-
-<section>
+<section id="keys">
 <h2>Key ideas</h2>
 <ul>
 <li>PC1 is the direction of largest spread; PC2 is the largest spread perpendicular to it.</li>
@@ -291,7 +253,6 @@ function marker(c,shape,x,y,r,fill){c.beginPath();
 /* ---------- Section 1 and 2: toy angle explorer ---------- */
 const toyPCA=pca(TOY);
 let toyBest=(()=>{const v=toyPCA.vecs[0];let a=Math.atan2(v[1],v[0])*180/Math.PI;a=((a%180)+180)%180;return a})();
-let toySel=0;
 const toyVarTotal=toyPCA.total;
 function keptAt(deg){const t=deg*Math.PI/180,u=[Math.cos(t),Math.sin(t)];
   const v=toyPCA.Z.reduce((s,r)=>{const p=r[0]*u[0]+r[1]*u[1];return s+p*p},0)/TOY.length;return v/toyVarTotal}
@@ -313,7 +274,7 @@ function drawToy(){
   TOY.forEach((p,i)=>{
     const z=[p[0]-m[0],p[1]-m[1]],tt=z[0]*u[0]+z[1]*u[1],pr=[m[0]+tt*u[0],m[1]+tt*u[1]];
     if($('showproj').checked){line(c,X(p[0]),Y(p[1]),X(pr[0]),Y(pr[1]),ORANGE,1.5);dot(c,X(pr[0]),Y(pr[1]),3,BLUE)}
-    dot(c,X(p[0]),Y(p[1]),i===toySel?7:4.5,i===toySel?'#ffd400':'#333',i===toySel?'#000':null);
+    dot(c,X(p[0]),Y(p[1]),4.5,'#333');
   });
   dot(c,cx,cy,4,'#fff','#000');text(c,'mean',cx-8,cy+18,{font:'11px system-ui',align:'right'});
   const k=keptAt(deg);
@@ -333,11 +294,8 @@ function drawCurve(deg){
   dot(c,X(deg),Y(keptAt(deg)),6,ORANGE);
 }
 function fillWeights(deg){
-  const t=deg*Math.PI/180,wm=Math.cos(t),wp=Math.sin(t),m=toyPCA.mean,p=TOY[toySel];
-  const sc=wm*(p[0]-m[0])+wp*(p[1]-m[1]);
+  const t=deg*Math.PI/180,wm=Math.cos(t),wp=Math.sin(t);
   $('wt').innerHTML='Current weights: <b>'+wm.toFixed(2)+'</b> on Math, <b>'+wp.toFixed(2)+'</b> on Physics. (PC1 at '+toyBest.toFixed(0)+'&deg; has weights '+Math.cos(toyBest*Math.PI/180).toFixed(2)+' and '+Math.sin(toyBest*Math.PI/180).toFixed(2)+'.)';
-  $('stu').innerHTML='Student #'+(toySel+1)+': Math '+p[0]+', Physics '+p[1]+' (class means '+m[0].toFixed(1)+' and '+m[1].toFixed(1)+') &rarr; score on this line = '
-    +wm.toFixed(2)+'&times;('+(p[0]-m[0]).toFixed(1)+') + '+wp.toFixed(2)+'&times;('+(p[1]-m[1]).toFixed(1)+') = <b>'+sc.toFixed(1)+'</b>';
   let r;const same=wm*wp>0,ratio=Math.min(Math.abs(wm),Math.abs(wp))/Math.max(Math.abs(wm),Math.abs(wp));
   if(same&&ratio>0.6)r='Both weights have the same sign and are similar in size: one reasonable reading is an average of the two, "overall performance."';
   else if(!same&&ratio>0.6)r='The weights have opposite signs and similar sizes: one reasonable reading is a contrast, "Math compared with Physics."';
@@ -347,9 +305,6 @@ function fillWeights(deg){
 $('ang').addEventListener('input',drawToy);
 $('showproj').addEventListener('change',drawToy);$('showpc2').addEventListener('change',drawToy);
 $('snap').addEventListener('click',()=>{$('ang').value=Math.round(toyBest);drawToy()});
-$('toy').addEventListener('click',e=>{const r=$('toy').getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
-  let b=-1,bd=1e9;TOY.forEach((p,i)=>{const d=Math.hypot(toyGeo.X(p[0])-x,toyGeo.Y(p[1])-y);if(d<bd){bd=d;b=i}});
-  if(bd<20){toySel=b;drawToy()}});
 
 /* ---------- Section 3: scaling ---------- */
 function drawScale(){
@@ -441,43 +396,7 @@ $('sc').addEventListener('mousemove',e=>{const r=$('sc').getBoundingClientRect()
     t.innerHTML='<b>'+DATA.boards[i]+'</b><br>cluster '+DATA.cluster[i]+'<br>PC'+(a+1)+' = '+REAL.scores[i][a].toFixed(2)+', PC'+(b+1)+' = '+REAL.scores[i][b].toFixed(2)}else t.style.display='none'});
 $('sc').addEventListener('mouseleave',()=>$('tip').style.display='none');
 
-/* ---------- Section 7: reconstruction ---------- */
-(function(){let h='';DATA.boards.forEach((b,i)=>h+='<option value="'+i+'">'+b+'</option>');$('rb').innerHTML=h;$('rb').value=DATA.boards.indexOf('12 BRONX')>=0?DATA.boards.indexOf('12 BRONX'):0})();
-function recon(i,k){const z=REAL.Z[i],out=new Array(z.length).fill(0);
-  for(let j=0;j<k;j++){const v=REAL.vecs[j],s=v.reduce((a,w,q)=>a+w*z[q],0);v.forEach((w,q)=>out[q]+=s*w)}return out}
-function drawRec(){
-  const i=+$('rb').value,k=+$('rk').value,z=REAL.Z[i],r=recon(i,k),F=DATA.features,{c,w,h}=setup($('rec'),AS($('rec'),1.0,0.55),960);
-  $('rkv').textContent=k;
-  const L=50,R=14,T=14,B=100,pw=w-L-R,ph=h-T-B,mx=Math.max(3,...z.map(Math.abs))+0.3,Y=v=>T+(1-(v+mx)/(2*mx))*ph,bw=pw/F.length;
-  for(let g=-Math.floor(mx);g<=mx;g++){line(c,L,Y(g),L+pw,Y(g),g?GRID:'#555',g?1:1.5);text(c,g,L-7,Y(g)+4,{align:'right'})}
-  F.forEach((f,j)=>{const x=L+bw*j+bw*0.2,ww=bw*0.6;c.fillStyle=BLUE;c.globalAlpha=0.35;c.fillRect(x,Math.min(Y(0),Y(z[j])),ww,Math.abs(Y(z[j])-Y(0)));c.globalAlpha=1;
-    c.strokeStyle=ORANGE;c.lineWidth=2.5;c.strokeRect(x+3,Math.min(Y(0),Y(r[j])),ww-6,Math.abs(Y(r[j])-Y(0)));
-    text(c,f,L+bw*(j+0.5)+6,h-B+14,{align:'right',rot:-0.7,font:'11px system-ui'})});
-  text(c,'Blue fill = true value; orange outline = rebuilt from '+k+' component'+(k>1?'s':'')+'.',L,h-24,{font:'12px system-ui',color:'#555'});text(c,'Units: standard deviations from the board average.',L,h-8,{font:'12px system-ui',color:'#555'});
-  const err=z.reduce((s,v,q)=>s+Math.pow(v-r[q],2),0);
-  const avg=REAL.Z.reduce((s,_,b)=>{const rr=recon(b,k);return s+REAL.Z[b].reduce((a,v,q)=>a+Math.pow(v-rr[q],2),0)},0)/REAL.Z.length;
-  $('rinfo').innerHTML='<b>'+DATA.boards[i]+'</b>: squared error across its 9 features = <b>'+err.toFixed(2)+'</b>. Average over all boards: <b>'+avg.toFixed(2)+'</b> out of a total variation of <b>'+REAL.total.toFixed(2)+'</b> per board, i.e. <b class="lose">'+pct(avg/REAL.total)+' lost</b> (= 1 &minus; '+pct(cum[k-1])+' kept).';
-}
-$('rb').addEventListener('change',drawRec);$('rk').addEventListener('input',drawRec);
-
-/* ---------- Section 8 ---------- */
-(function(){const d=REAL.vals.length;
-  $('fsel').innerHTML='On this data, each standardized feature has variance 1, so the total is '+d+'. Keeping any 2 of the '+d+' original features keeps at most '+pct(2/d)+' of the total variance (and exactly that if we ignore how they overlap). Two principal components keep <b>'+pct(cum[1])+'</b>. Variance is only one yardstick: feature selection keeps features you can name, and PCA components are mixtures you must interpret.'})();
-
-/* ---------- Quiz ---------- */
-const QS=[
- {q:'What does PC1 point along?',o:['The feature with the highest average value','The direction in which the data vary the most','The direction that best predicts the label','The first column of the table'],a:1,e:'PC1 is the direction of largest variance. PCA never looks at a label, so it is not chosen to predict anything.'},
- {q:'PC1 and PC2 together explain 60% of the variance. What does that mean?',o:['A model using them will be 60% accurate','They hold 60% of the total spread of the data; the rest is discarded','60% of the boards are correctly clustered','Their weights add up to 0.6'],a:1,e:'Explained variance measures retained spread, not accuracy or correctness of any later model.'},
- {q:'You change the exam score from points to hundreds of points and run PCA on the raw columns. What happens?',o:['Nothing; PCA ignores units','PC1 can change, because the spread depends on the units','The variance explained becomes exactly 100%','PCA stops working'],a:1,e:'Raw PCA follows whichever column has the largest numbers. Standardizing first removes that dependence on units.'},
- {q:'In a 2D PCA plot two clusters overlap. What can you conclude?',o:['They are not separable in the original features','They overlap in this view; they may or may not be separable using all the features','The clustering algorithm failed','PCA should be rerun without scaling'],a:1,e:'A 2D view drops the other components. Overlap in the view is not proof of overlap in the full data, and clean separation in the view can overstate the real separation.'},
- {q:'A classmate says their PC1 loadings are the exact opposite sign of yours. What is the best response?',o:['One of you made a mistake','Both are valid; flipping all signs gives the same direction','Re-run with a different random seed until the signs match','The data must be different'],a:1,e:'The sign of a component is arbitrary. Compare the pattern of which features go together and which oppose.'},
- {q:'Compared with keeping 2 of the original features, PCA’s first 2 components:',o:['Are always easier to explain','Are new columns, each mixing all the original features','Always keep 100% of the information','Use the labels to choose the features'],a:1,e:'Components are weighted combinations of every feature. They can keep more variance in fewer columns, but they are harder to name.'}
-];
-(function(){let h='';QS.forEach((q,i)=>{h+='<div class="q"><p>'+(i+1)+'. '+q.q+'</p>';q.o.forEach((o,j)=>h+='<label><input type="radio" name="q'+i+'" value="'+j+'"> '+o+'</label>');h+='<div class="fb" id="fb'+i+'"></div></div>'});$('quiz').innerHTML=h;
-  QS.forEach((q,i)=>document.querySelectorAll('input[name=q'+i+']').forEach(r=>r.addEventListener('change',()=>{
-    const ok=+r.value===q.a;$('fb'+i).innerHTML='<span class="'+(ok?'ok':'bad')+'">'+(ok?'Correct. ':'Not quite. ')+'</span>'+q.e})))})();
-
-function drawAll(){drawToy();drawScale();drawScree();drawLoad();drawSc();drawRec()}
+function drawAll(){drawToy();drawScale();drawScree();drawLoad();drawSc()}
 drawAll();
 let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(drawAll,120)});
 </script>
