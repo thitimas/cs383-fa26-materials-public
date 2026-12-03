@@ -47,6 +47,13 @@ summary{cursor:pointer;font-weight:600}
 .q label{display:block;margin:4px 0;cursor:pointer}
 .fb{margin-top:8px;font-size:15px}
 .ok{color:#0b7a4f}.bad{color:#b3261e}
+#sh3,#sh2{touch-action:none;cursor:grab;background:radial-gradient(ellipse at 50% 20%,#fffdf3 0%,#f3f5fa 70%)}
+.grid3d{display:grid;grid-template-columns:1.45fr 1fr;gap:16px;align-items:start}
+@media(max-width:760px){.grid3d{grid-template-columns:1fr}}
+.meter{height:14px;border-radius:8px;background:#e5e8ef;position:relative;margin:6px 0 2px;overflow:hidden}
+.meter i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#d55e00,#e8a317);border-radius:8px}
+.meter b{position:absolute;top:-2px;bottom:-2px;width:3px;background:#0072b2}
+.legend{height:10px;border-radius:6px;background:linear-gradient(90deg,#0072b2,#d9d9d9,#d55e00);margin:2px 0}
 #tip{position:fixed;pointer-events:none;background:#14213d;color:#fff;font-size:13px;padding:5px 9px;border-radius:6px;display:none;z-index:20;max-width:260px}
 footer{max-width:960px;margin:0 auto;padding:0 20px 40px;color:#5b6479;font-size:14px}
 code{background:#eef1f6;padding:1px 5px;border-radius:4px;font-size:90%}
@@ -58,14 +65,14 @@ code{background:#eef1f6;padding:1px 5px;border-radius:4px;font-size:90%}
 <p>Play with the ideas behind principal component analysis before (or after) you use it in the notebook. Everything on this page runs in your browser. Nothing to install.</p>
 </div></header>
 <nav><div class="in">
-<a href="#s1">1. Best direction</a><a href="#s2">2. Scaling</a><a href="#s3">3. Variance kept</a><a href="#s4">4. Loadings</a><a href="#s5">5. Boards in 2D</a><a href="#keys">Key ideas</a>
+<a href="#s1">1. Best direction</a><a href="#s2">2. 3D shadows</a><a href="#s3">3. Scaling</a><a href="#s4">4. Variance kept</a><a href="#s5">5. Loadings</a><a href="#s6">6. Boards in 2D</a><a href="#keys">Key ideas</a>
 </div></nav>
 <main>
 
 <section id="s0">
 <h2>What PCA does, in one paragraph</h2>
 <p class="lead">You have many columns, and some of them move together. PCA builds <b>new columns</b>, called <b>principal components</b>, each a weighted combination of the original columns. The first one (PC1) points in the direction where the data spread out the most. The second (PC2) is the most spread-out direction that is perpendicular to PC1, and so on. If a few components hold most of the spread, you can describe the data with fewer numbers, at the price of losing some information.</p>
-<div class="tip"><b>How to use this page.</b> Sections 1-2 use small made-up data so you can see the geometry. Sections 3-5 use the real NYC 311 community-board data from Lecture 12 (59 boards, 9 standardized features; the same numbers the notebook produces).</div>
+<div class="tip"><b>How to use this page.</b> Sections 1-3 use small made-up data so you can see the geometry. Sections 4-6 use the real NYC 311 community-board data from Lecture 12 (59 boards, 9 standardized features; the same numbers the notebook produces).</div>
 </section>
 
 <section id="s1">
@@ -93,7 +100,39 @@ code{background:#eef1f6;padding:1px 5px;border-radius:4px;font-size:90%}
 </section>
 
 <section id="s2">
-<h2>2. Why scaling matters</h2>
+<h2>2. From 3D to 2D: the shadow view</h2>
+<p class="lead">Three features give a cloud of points in 3D. Imagine a lamp shining straight at a wall: every point casts a shadow, and the shadows form a 2D picture of the data. Aim the lamp with the sliders (or drag the picture to look from another angle) and watch how spread out the shadows are. PCA finds the wall where the shadows spread out the most.</p>
+<div class="grid3d">
+  <div>
+    <canvas id="sh3" aria-label="3D point cloud, a wall, and the shadows the points cast on it"></canvas>
+    <div class="ctrl">
+      <label>Aim the lamp, around: <b id="azv">40</b>&deg; <input type="range" id="az" min="0" max="359" value="40"></label>
+      <label>Aim the lamp, up/down: <b id="polv">35</b>&deg; <input type="range" id="pol" min="0" max="180" value="35"></label>
+    </div>
+    <div class="ctrl">
+      <button id="bestwall">Best wall (PCA)</button>
+      <button id="worstwall">Worst wall</button>
+      <button id="spin">Spin the view</button>
+      <span style="font-size:13px;color:#5b6479">Drag the picture to rotate it.</span>
+    </div>
+  </div>
+  <div>
+    <b style="font-size:14px">What the wall shows (looking straight at it)</b>
+    <canvas id="sh2" aria-label="The 2D shadow picture"></canvas>
+    <div class="legend"></div>
+    <div style="display:flex;justify-content:space-between;font-size:12px;color:#5b6479"><span>closer to the wall</span><span>closer to the lamp</span></div>
+  </div>
+</div>
+<div class="card">
+  <div class="readout">Spread kept in the shadows: <span class="big keep" id="shk">-</span> &nbsp; Spread lost: <span class="big lose" id="shl">-</span></div>
+  <div class="meter"><i id="shbar"></i><b id="shbest" title="best possible"></b></div>
+  <div class="readout" id="shmsg"></div>
+</div>
+<div class="note"><b>What gets lost?</b> A shadow forgets how far each point was from the wall (the color above). Tilt the wall so that distance is small for every point, and little is lost. The best wall is the one spanned by PC1 and PC2, and the thin direction it flattens is PC3. Spread is one way to measure information, and it is the one PCA uses.</div>
+</section>
+
+<section id="s3">
+<h2>3. Why scaling matters</h2>
 <p class="lead">Hours studied (0-10) and exam score (0-1000 points). PCA looks for the direction of largest <i>spread</i>, and a column measured in big numbers has big spread. Slide the exam-score unit from points down to "tens of points" and watch the left chart. The right chart is the same data after standardizing, and it never changes.</p>
 <div class="ctrl"><label>Exam score multiplied by <b id="mulv">1</b> <input type="range" id="mul" min="-2" max="0" step="0.05" value="0"></label></div>
 <div class="grid2">
@@ -103,8 +142,8 @@ code{background:#eef1f6;padding:1px 5px;border-radius:4px;font-size:90%}
 <div class="note">With the exam score in points, hours studied barely register: PC1 is almost entirely the exam score and the data look like a thin vertical stripe. Change the unit, and the raw answer changes even though nothing about the students changed. Standardizing first puts the columns on comparable scales, so the answer no longer depends on units. <b>Standardizing before PCA is common but not universal.</b> It is a good default when features have different units or very different ranges; if all columns already share a meaningful unit, you may choose not to. Also, correlated features still add up: three similar columns pull on PC1 more than one.</div>
 </section>
 
-<section id="s3">
-<h2>3. How much variance do the components keep?</h2>
+<section id="s4">
+<h2>4. How much variance do the components keep?</h2>
 <p class="lead">Now the real data: 59 NYC community boards, 9 standardized complaint-profile features. Bars show each component's share of the total variance (a scree plot); the line is the running total. Choose how many components to keep.</p>
 <canvas id="scree"></canvas>
 <div class="ctrl">
@@ -122,8 +161,8 @@ code{background:#eef1f6;padding:1px 5px;border-radius:4px;font-size:90%}
 <div class="note"><b>Explained variance is not accuracy.</b> "PC1+PC2 keep 60% of the variance" describes how much of the <i>spread</i> two components capture. It says nothing about whether a model built on them is right 60% of the time.</div>
 </section>
 
-<section id="s4">
-<h2>4. Loadings: what is each component made of?</h2>
+<section id="s5">
+<h2>5. Loadings: what is each component made of?</h2>
 <p class="lead">Each bar is the weight of one original feature in the chosen component. Large weights (either sign) are the features that matter most for that component; opposite signs mean a contrast.</p>
 <div class="ctrl">
   <label>Component: <select id="lpc"></select></label>
@@ -134,8 +173,8 @@ code{background:#eef1f6;padding:1px 5px;border-radius:4px;font-size:90%}
 <div class="note"><b>The sign is arbitrary.</b> Flipping every weight gives an equally valid component (same line, opposite arrow). Your notebook may show the opposite signs from this page; that is fine. Read the <i>pattern</i> (which features go together, which oppose), not the sign.</div>
 </section>
 
-<section id="s5">
-<h2>5. The boards in 2D</h2>
+<section id="s6">
+<h2>6. The boards in 2D</h2>
 <p class="lead">Each marker is a community board, placed by its scores on two components. Colors and shapes are the three k-means clusters from the notebook (K = 3 is a demonstration choice, and the clusters were found using all 9 features, not these two components). Hover a marker for its name.</p>
 <div class="ctrl">
   <label>Horizontal: <select id="px"></select></label>
@@ -225,6 +264,14 @@ const HRS=(()=>{const r=mulberry32(11),o=[];
   for(let i=0;i<30;i++){const h=Math.max(0.5,Math.min(9.5,5+1.8*randn(r)));
     o.push([h,Math.max(0,Math.min(1000,500+60*(h-5)+75*randn(r)))])}
   return o})();
+const CLOUD=(()=>{const r=mulberry32(2026);
+  const norm=v=>{const m=Math.hypot(...v);return v.map(x=>x/m)};
+  const sub=(a,b,k)=>a.map((x,i)=>x-k*b[i]);const dt=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0);
+  const b1=norm([0.6,0.5,0.62]);let b2=sub([-0.5,0.8,-0.2],b1,dt([-0.5,0.8,-0.2],b1));b2=norm(b2);
+  const b3=[b1[1]*b2[2]-b1[2]*b2[1],b1[2]*b2[0]-b1[0]*b2[2],b1[0]*b2[1]-b1[1]*b2[0]];
+  const o=[];for(let i=0;i<60;i++){const a=2.0*randn(r),b=1.0*randn(r),c=0.3*randn(r);
+    o.push([0,1,2].map(k=>a*b1[k]+b*b2[k]+c*b3[k]))}return o})();
+const C3=pca(CLOUD);
 const REAL=pca(DATA.X);
 </script>
 
@@ -305,6 +352,93 @@ function fillWeights(deg){
 $('ang').addEventListener('input',drawToy);
 $('showproj').addEventListener('change',drawToy);$('showpc2').addEventListener('change',drawToy);
 $('snap').addEventListener('click',()=>{$('ang').value=Math.round(toyBest);drawToy()});
+
+
+/* ---------- Section 2: 3D shadows ---------- */
+const SH=Object.assign({yaw:-0.7,pitch:0.4,az:40,pol:35,n:null,spin:false},window.__init||{});
+const vdot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const vcross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const vnorm=v=>{const m=Math.hypot(v[0],v[1],v[2])||1;return [v[0]/m,v[1]/m,v[2]/m]};
+function wallN(){if(SH.n)return SH.n;const a=SH.az*Math.PI/180,p=SH.pol*Math.PI/180;return [Math.sin(p)*Math.cos(a),Math.cos(p),Math.sin(p)*Math.sin(a)]}
+function rotv(v){const cy=Math.cos(SH.yaw),sy=Math.sin(SH.yaw),cp=Math.cos(SH.pitch),sp=Math.sin(SH.pitch);
+  const x=cy*v[0]+sy*v[2],z=-sy*v[0]+cy*v[2],y=v[1];return [x,cp*y-sp*z,sp*y+cp*z]}
+function heat(t){// 0 = near wall (blue) ... 1 = near lamp (orange)
+  const a=[0,114,178],m=[217,217,217],b=[213,94,0];let u,v,k;
+  if(t<0.5){u=a;v=m;k=t*2}else{u=m;v=b;k=(t-0.5)*2}
+  return 'rgb('+[0,1,2].map(i=>Math.round(u[i]+(v[i]-u[i])*k)).join(',')+')'}
+function shadowGeom(){
+  const n=wallN(),P=C3.Z,s=P.map(p=>vdot(p,n)),smin=Math.min(...s),smax=Math.max(...s),sw=smin-0.9;
+  const sh=P.map((p,i)=>p.map((v,k)=>v-(s[i]-sw)*n[k]));
+  const kept=1-s.reduce((a,v)=>a+v*v,0)/P.length/C3.total;
+  return {n,P,s,smin,smax,sw,sh,kept};
+}
+function drawShadow(){
+  const g=shadowGeom(),{n,P,s,smin,smax,sw,sh,kept}=g,best=C3.ratio[0]+C3.ratio[1];
+  /* ---- 3D canvas ---- */
+  const cv=$('sh3'),{c,w,h}=setup(cv,AS(cv,1.0,0.78),820);
+  const cx=w/2,cy=h/2+14,sc=Math.min(w,h)/15.5;
+  const pr=v=>{const r=rotv(v);return [cx+sc*r[0],cy-sc*r[1],r[2]]};
+  const camFront=rotv(n)[2]>=0;               // camera on the lamp side of the wall
+  let e1=Math.abs(n[1])<0.9?[0,1,0]:[1,0,0];e1=vnorm(e1.map((v,k)=>v-vdot(e1,n)*n[k]));const e2=vcross(n,e1);
+  const Wq=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>[0,1,2].map(k=>n[k]*sw+4.8*(a*e1[k]+b*e2[k])));
+  const Tq=Wq.map(p=>p.map((v,k)=>v+n[k]*(smax+3.0-sw)));
+  const WQ=Wq.map(pr),TQ=Tq.map(pr);
+  const poly=(pts,fill,stroke,lw)=>{c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.closePath();if(fill){c.fillStyle=fill;c.fill()}if(stroke){c.strokeStyle=stroke;c.lineWidth=lw||1;c.stroke()}};
+  // axes triad
+  const ax=[[1,0,0,'f1'],[0,1,0,'f2'],[0,0,1,'f3']];
+  const drawAxes=()=>ax.forEach(a=>{const p=pr([a[0]*3.6,a[1]*3.6,a[2]*3.6]),o=pr([0,0,0]);line(c,o[0],o[1],p[0],p[1],'#b9bfcc',1.2);text(c,a[3],p[0]+4,p[1]-4,{font:'11px system-ui',color:'#8a8f98'})});
+  const pts=P.map((p,i)=>{const q=pr(p);return {x:q[0],y:q[1],z:q[2],i}}).sort((a,b)=>a.z-b.z);
+  const drawPts=()=>pts.forEach(o=>{const t=smax>smin?(s[o.i]-smin)/(smax-smin):0.5,r=4.6+1.4*(o.z+4)/8;
+    const gr=c.createRadialGradient(o.x-r*0.35,o.y-r*0.4,r*0.1,o.x,o.y,r);gr.addColorStop(0,'#ffffff');gr.addColorStop(0.35,heat(t));gr.addColorStop(1,heat(t));
+    c.beginPath();c.arc(o.x,o.y,r,0,7);c.fillStyle=gr;c.fill();c.strokeStyle='rgba(0,0,0,0.35)';c.lineWidth=0.8;c.stroke()});
+  const drawRays=()=>P.forEach((p,i)=>{const a=pr(p),b=pr(sh[i]);c.save();c.setLineDash([3,3]);c.strokeStyle='rgba(235,170,20,0.5)';c.lineWidth=1;c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.stroke();c.restore()});
+  const drawShadows=()=>{c.save();c.shadowColor='rgba(0,0,0,0.45)';c.shadowBlur=5;c.fillStyle='rgba(40,44,60,0.72)';
+    sh.map(p=>pr(p)).forEach(q=>{c.beginPath();c.ellipse(q[0],q[1],3.2,3.2,0,0,7);c.fill()});c.restore()};
+  const drawWall=()=>{poly(WQ,'rgba(150,165,195,0.20)','rgba(90,105,135,0.75)',1.5);
+    // light pool on the wall
+    const mc=[0,1,2].map(k=>sh.reduce((a,p)=>a+p[k],0)/sh.length),m2=pr(mc);
+    c.save();c.beginPath();WQ.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.closePath();c.clip();
+    const gr=c.createRadialGradient(m2[0],m2[1],2,m2[0],m2[1],sc*4.6);gr.addColorStop(0,'rgba(255,236,150,0.75)');gr.addColorStop(0.6,'rgba(255,236,150,0.22)');gr.addColorStop(1,'rgba(255,236,150,0)');
+    c.fillStyle=gr;c.fillRect(0,0,w,h);c.restore()};
+  const drawLamp=()=>{const lp=pr(n.map(v=>v*(smax+3.0)));
+    // beam edges
+    c.save();c.setLineDash([2,5]);c.strokeStyle='rgba(235,170,20,0.45)';c.lineWidth=1;
+    for(let k=0;k<4;k++){c.beginPath();c.moveTo(TQ[k][0],TQ[k][1]);c.lineTo(WQ[k][0],WQ[k][1]);c.stroke()}c.restore();
+    poly(TQ,'rgba(255,225,120,0.10)','rgba(235,170,20,0.45)',1);
+    const gl=c.createRadialGradient(lp[0],lp[1],1,lp[0],lp[1],30);gl.addColorStop(0,'rgba(255,240,150,1)');gl.addColorStop(0.35,'rgba(255,214,70,0.55)');gl.addColorStop(1,'rgba(255,214,70,0)');
+    c.fillStyle=gl;c.beginPath();c.arc(lp[0],lp[1],30,0,7);c.fill();
+    dot(c,lp[0],lp[1],6,'#ffd23f','#b88600');
+    for(let a=0;a<8;a++){const t=a*Math.PI/4;line(c,lp[0]+Math.cos(t)*10,lp[1]+Math.sin(t)*10,lp[0]+Math.cos(t)*15,lp[1]+Math.sin(t)*15,'#e0a800',1.5)}
+    text(c,'lamp',lp[0]+12,lp[1]-10,{font:'11px system-ui',color:'#9a7400'})};
+  drawAxes();
+  if(camFront){drawWall();drawShadows();drawRays();drawPts();drawLamp()}
+  else{drawLamp();drawPts();drawRays();drawShadows();drawWall()}
+  text(c,'wall',WQ[2][0]-4,WQ[2][1]+14,{font:'11px system-ui',color:'#5a6990',align:'right'});
+  /* ---- 2D canvas ---- */
+  const c2v=$('sh2'),{c:d,w:w2,h:h2}=setup(c2v,1,400);
+  let v1=C3.vecs[0].map((v,k)=>v-vdot(C3.vecs[0],n)*n[k]);if(Math.hypot(...v1)<1e-3)v1=C3.vecs[1].map((v,k)=>v-vdot(C3.vecs[1],n)*n[k]);
+  v1=vnorm(v1);const v2=vcross(n,v1),sc2=Math.min(w2,h2)/2/4.4,o2=[w2/2,h2/2];
+  line(d,0,o2[1],w2,o2[1],GRID);line(d,o2[0],0,o2[0],h2,GRID);
+  sh.forEach((p,i)=>{const t=smax>smin?(s[i]-smin)/(smax-smin):0.5;dot(d,o2[0]+sc2*vdot(p,v1),o2[1]-sc2*vdot(p,v2),5,heat(t),'rgba(0,0,0,0.35)')});
+  text(d,'axis 1 →',w2-6,o2[1]-6,{align:'right',font:'11px system-ui',color:'#5b6479'});text(d,'↑ axis 2',o2[0]+6,14,{font:'11px system-ui',color:'#5b6479'});
+  /* ---- readouts ---- */
+  $('azv').textContent=Math.round(SH.az);$('polv').textContent=Math.round(SH.pol);
+  $('shk').textContent=pct(kept);$('shl').textContent=pct(1-kept);
+  $('shbar').style.width=(kept*100)+'%';$('shbest').style.left=(best*100)+'%';
+  $('shmsg').innerHTML=kept>=best-0.005?'This is the best wall: it is spanned by <b>PC1</b> and <b>PC2</b> and keeps <b>'+pct(best)+'</b>. What is lost is the thin direction, PC3.'
+    :'Best possible wall (blue marker): <b>'+pct(best)+'</b>. Can you find it by hand, or press <i>Best wall</i>?';
+}
+function setAim(nv){SH.n=null;const a=Math.atan2(nv[2],nv[0])*180/Math.PI,p=Math.acos(Math.max(-1,Math.min(1,nv[1])))*180/Math.PI;SH.az=((a%360)+360)%360;SH.pol=p;SH.n=nv;$('az').value=Math.round(SH.az);$('pol').value=Math.round(SH.pol);drawShadow()}
+$('az').addEventListener('input',()=>{SH.n=null;SH.az=+$('az').value;SH.pol=+$('pol').value;drawShadow()});
+$('pol').addEventListener('input',()=>{SH.n=null;SH.az=+$('az').value;SH.pol=+$('pol').value;drawShadow()});
+$('bestwall').addEventListener('click',()=>setAim(C3.vecs[2]));
+$('worstwall').addEventListener('click',()=>setAim(C3.vecs[0]));
+let drag=null,spinId=0;
+$('sh3').addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY];$('sh3').setPointerCapture&&$('sh3').setPointerCapture(e.pointerId)});
+$('sh3').addEventListener('pointermove',e=>{if(!drag)return;SH.yaw+=(e.clientX-drag[0])*0.01;SH.pitch=Math.max(-1.45,Math.min(1.45,SH.pitch+(e.clientY-drag[1])*0.01));drag=[e.clientX,e.clientY];drawShadow()});
+['pointerup','pointercancel','pointerleave'].forEach(ev=>$('sh3').addEventListener(ev,()=>{drag=null}));
+$('spin').addEventListener('click',()=>{SH.spin=!SH.spin;$('spin').classList.toggle('on',SH.spin);
+  if(SH.spin){const f=()=>{if(!SH.spin)return;SH.yaw+=0.012;drawShadow();spinId=requestAnimationFrame(f)};spinId=requestAnimationFrame(f)}});
 
 /* ---------- Section 3: scaling ---------- */
 function drawScale(){
@@ -396,7 +530,7 @@ $('sc').addEventListener('mousemove',e=>{const r=$('sc').getBoundingClientRect()
     t.innerHTML='<b>'+DATA.boards[i]+'</b><br>cluster '+DATA.cluster[i]+'<br>PC'+(a+1)+' = '+REAL.scores[i][a].toFixed(2)+', PC'+(b+1)+' = '+REAL.scores[i][b].toFixed(2)}else t.style.display='none'});
 $('sc').addEventListener('mouseleave',()=>$('tip').style.display='none');
 
-function drawAll(){drawToy();drawScale();drawScree();drawLoad();drawSc()}
+function drawAll(){drawToy();drawShadow();drawScale();drawScree();drawLoad();drawSc()}
 drawAll();
 let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(drawAll,120)});
 </script>
