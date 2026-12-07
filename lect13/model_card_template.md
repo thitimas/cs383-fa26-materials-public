@@ -6,7 +6,7 @@ A **model card** is a short document that travels with a model, so a reader can 
 
 - Be specific. Use real numbers, with the number of cases behind them.
 - Keep three things apart: what you **observed**, what **might explain** it, and what you **could not check**.
-- Never write "the model is unbiased" or "the model is fair." Write what you checked, for which groups, with which measures, and what you found.
+- Avoid unqualified claims that your model is fair or unbiased. Describe what you evaluated, which groups you examined, which metrics you used, what you found, and what remains unknown.
 
 Works for classification, regression, and clustering projects. The best measures depend on your model type; see the hints under section 3.
 
@@ -76,4 +76,4 @@ When should the model be used, and when should it **not** be?
 - [ ] Every number has a count behind it.
 - [ ] I separated observed results, possible explanations, and what I could not check.
 - [ ] I named the groups I **could not** check.
-- [ ] I did not claim the model is "unbiased" or "fair."
+- [ ] I made no unqualified claim that the model is "fair" or "unbiased."
