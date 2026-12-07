@@ -121,11 +121,12 @@
   <p>You will see two kinds of numbers, and the page always tells you which is which:</p>
   <p><span class="tag real">REAL</span> a number published by the reporters or researchers (the source is listed at the end).<br>
      <span class="tag toy">TOY</span> a small made-up example that illustrates a <em>mechanism</em>. It is not data from the real case.</p>
+  <div class="callout"><strong>Vocabulary.</strong> The lecture's three bias sources are <em>historical</em>, <em>representation</em>, and <em>measurement</em>. Three more names appear here: <em>proxy</em> (a feature that stands in for something left out; Part 4), <em>evaluation</em> (testing in a way that hides some groups), and <em>deployment</em> (using a model for something it was not designed for). Each is explained where it appears.</div>
   <div class="callout warm"><strong>The pattern to watch for.</strong> In none of these cases did anyone set out to discriminate. The harm came from ordinary choices: which history to learn from, what to use as the label, who was in the test set, which error rate to look at. Those are exactly the choices from today's lecture.</div>
   <div class="quiz" data-id="intro-q">
     <div class="q">Warm-up. A hiring model is never given a column called "gender". Can it still treat men and women differently?</div>
     <div class="options">
-      <button class="opt" data-why="Not quite. Removing a column is called 'fairness through unawareness' (Part 2 of the lecture), and it does not remove the information. Other columns can carry it.">No. With no gender column it cannot know who is a woman.</button>
+      <button class="opt" data-why="Not quite. Removing a column is called 'fairness through unawareness' (Part 4 of the lecture), and it does not remove the information. Other columns can carry it.">No. With no gender column it cannot know who is a woman.</button>
       <button class="opt" data-correct="1" data-why="Yes. Other features (words, schools, activities, zip codes) can be correlated with gender, and a model learns whatever predicts the past decisions. You will see this happen in Case 1.">Yes. Other information can stand in for it.</button>
       <button class="opt" data-why="Not quite. Models do not need a programmer to write a biased rule. They copy patterns in the data they are trained on.">Only if a programmer wrote a biased rule on purpose.</button>
     </div>
@@ -196,7 +197,7 @@
   <div class="callout warm hidden" id="c1-audit-explain"><strong>Below 0.80.</strong> The four-fifths (80%) rule comes from US employment selection: federal guidelines adopted in 1978 treat a selection rate below four-fifths of the highest group's rate as generally evidence of adverse impact. It is a screening rule of thumb: it tells you where to look. Notice what it needs: <strong>group labels you can count</strong>. And note that Amazon's fix (removing "women's") would not change this audit's verdict if other proxies remained. That is why we audit <em>outcomes</em>, not only inputs.</div>
 
   <div class="quiz" data-id="c1-q2">
-    <div class="q">Which kinds of bias from Part 0 of the lecture are at work in this case?</div>
+    <div class="q">Which kinds of bias from Part 1 of the lecture are at work in this case?</div>
     <div class="options">
       <button class="opt" data-why="Partly. The measurement of what makes a 'good candidate' is also questionable, but the clearest causes are the ones below.">Evaluation bias only: they tested it wrong.</button>
       <button class="opt" data-correct="1" data-why="Yes. Historical bias (the 10 years of mostly male resumes) plus proxy bias (words and schools standing in for gender). Removing the two obvious words did not remove the others.">Historical bias, plus proxy bias.</button>
@@ -223,8 +224,8 @@
   <div class="quiz" data-id="c2-q1">
     <div class="q">Overall accuracy is similar for the two groups: about 64% for Black and 67% for white defendants (you will compute this below). Do the two groups then get the same <em>kind</em> of mistakes?</div>
     <div class="options">
-      <button class="opt" data-why="Not quite. Equal overall accuracy can hide very different mistakes. That is Part 0 of the lecture, and you are about to see the numbers.">Yes. Similar accuracy means equal treatment.</button>
-      <button class="opt" data-correct="1" data-why="Yes. Similar accuracy, very different experience: the lesson of the hand example in Part 1.">No. The mistakes can fall differently on the two groups.</button>
+      <button class="opt" data-why="Not quite. Equal overall accuracy can hide very different mistakes. That is Part 1 of the lecture, and you are about to see the numbers.">Yes. Similar accuracy means equal treatment.</button>
+      <button class="opt" data-correct="1" data-why="Yes. Similar accuracy, very different experience: the lesson of the hand example in Part 2.">No. The mistakes can fall differently on the two groups.</button>
     </div>
     <div class="feedback"></div>
   </div>
@@ -245,10 +246,10 @@
     <div id="c2-bars"></div>
     <table class="data" id="c2-lens"></table>
     <div class="callout"><strong>What the numbers say.</strong> Among people who did <em>not</em> reoffend, Black defendants were flagged almost twice as often (about 45% vs 23%). Among people who <em>did</em> reoffend, white defendants were missed almost twice as often (about 48% vs 28%). Yet among those flagged, the share who really reoffended was similar (63% vs 59%), and overall accuracy was in the same range (64% vs 67%). This is the argument the vendor made. <strong>Both facts are true at once.</strong></div>
-    <div class="callout warm"><strong>Base rates again.</strong> In this sample about 51% of Black defendants and 39% of white defendants were rearrested within two years. In Part 1 you saw that when base rates differ, a model that is not perfect generally cannot make precision <em>and</em> error rates equal across groups (Chouldechova 2017; Kleinberg et al. 2016 proved related results). So "is it fair?" depends on <strong>which criterion</strong>: equal flag rates (demographic parity), equal error rates (equal opportunity / equalized odds), or equally meaningful scores (similar precision). The vendor's defenders and ProPublica pointed at different criteria. Choosing among them is a human, legal, and moral decision, not a computation.</div>
+    <div class="callout warm"><strong>Base rates again.</strong> In this sample about 51% of Black defendants and 39% of white defendants were rearrested within two years. In Part 2 you saw that when base rates differ, a model that is not perfect generally cannot make precision <em>and</em> error rates equal across groups (Chouldechova 2017; Kleinberg et al. 2016 proved related results). So "is it fair?" depends on <strong>which criterion</strong>: equal flag rates (demographic parity), equal error rates (equal opportunity / equalized odds), or equally meaningful scores (similar precision). The vendor's defenders and ProPublica pointed at different criteria. Choosing among them is a human, legal, and moral decision, not a computation.</div>
 
     <div class="quiz" data-id="c2-q2">
-      <div class="q">The label "recidivism" here means <em>a new arrest within two years</em>. Which bias from Part 0 should you ask about?</div>
+      <div class="q">The label "recidivism" here means <em>a new arrest within two years</em>. Which bias from Part 1 should you ask about?</div>
       <div class="options">
         <button class="opt" data-why="Not the best fit. Think about what an arrest actually measures.">Representation bias: too few defendants.</button>
         <button class="opt" data-correct="1" data-why="Yes. An arrest is a stand-in for committing a crime, and who gets arrested depends on policing as well as behavior. We cannot tell from this data how much, which is exactly why you must ask what your label really measures.">Measurement bias: the label is a stand-in for what we care about.</button>
@@ -295,9 +296,9 @@
   <div><strong>Group A</strong><div class="dots" id="c3-a"></div></div>
   <div><strong>Group B</strong><div class="dots" id="c3-b"></div></div>
   <table class="data" id="c3-table"></table>
-  <div class="callout"><strong>Equal opportunity, in a hospital.</strong> The row "sickest 4 who get flagged" is the TPR idea from Part 1: of the patients who truly need help, how many does the model catch? A model can predict its label very accurately and still miss a group's sickest patients if the label is the wrong one. (A real fix needs the real label to be about health, which the study's authors worked on with the vendor.)</div>
+  <div class="callout"><strong>Equal opportunity, in a hospital.</strong> The row "sickest 4 who get flagged" is the TPR idea from Part 2: of the patients who truly need help, how many does the model catch? A model can predict its label very accurately and still miss a group's sickest patients if the label is the wrong one. (A real fix needs the real label to be about health, which the study's authors worked on with the vendor.)</div>
   <div class="quiz" data-id="c3-q2">
-    <div class="q">Which bias from Part 0 best names this problem?</div>
+    <div class="q">Which bias from Part 1 best names this problem?</div>
     <div class="options">
       <button class="opt" data-correct="1" data-why="Yes. Cost is a convenient stand-in (a proxy) for health need, and it is measured through a system with unequal access. Both proxy and measurement bias apply. The authors' own summary: convenient, seemingly effective proxies for ground truth can be an important source of algorithmic bias.">Proxy / measurement bias: the label stands in for what we really care about.</button>
       <button class="opt" data-why="Not here. The study is about the choice of target, not who was sampled.">Representation bias: too few Black patients in the data.</button>
@@ -324,7 +325,7 @@
     <div class="q">A company tests its system on a benchmark that is mostly lighter-skinned and reports "97% accurate". What should you ask first?</div>
     <div class="options">
       <button class="opt" data-why="Fair, but speed is not the issue here.">How fast is it?</button>
-      <button class="opt" data-correct="1" data-why="Yes. Overall accuracy is an average over whoever is in the test set. If a group is a tiny share of the test set, its failures barely move the average. Part 0 of the lecture, in one question.">Who is in the test set, and what is the accuracy for each group?</button>
+      <button class="opt" data-correct="1" data-why="Yes. Overall accuracy is an average over whoever is in the test set. If a group is a tiny share of the test set, its failures barely move the average. Part 1 of the lecture, in one question.">Who is in the test set, and what is the accuracy for each group?</button>
       <button class="opt" data-why="Not the first question. The key issue is that a single number can hide group differences.">Which programming language was used?</button>
     </div>
     <div class="feedback"></div>
@@ -335,9 +336,9 @@
   <div class="slider-row">Darker-skinned women in the 1,000 test images: <strong id="c4-n">50</strong>
     <input type="range" id="c4-slider" min="0" max="5" step="1" value="2"></div>
   <div id="c4-out"></div>
-  <div class="callout"><strong>Two lessons from one slider.</strong> (1) The overall accuracy looks excellent when the group is a small slice of the test set, and drops sharply when the test set is balanced. (2) When the group is small, even its <em>own</em> error estimate is shaky: the 95% range (the plausible range from Part 3) becomes very wide. Small groups need warnings, and more data.</div>
+  <div class="callout"><strong>Two lessons from one slider.</strong> (1) The overall accuracy looks excellent when the group is a small slice of the test set, and drops sharply when the test set is balanced. (2) When the group is small, even its <em>own</em> error estimate is shaky: the 95% range (the plausible range from appendix B of the lecture) becomes very wide. Small groups need warnings, and more data.</div>
   <div class="quiz" data-id="c4-q2">
-    <div class="q">Which pair of biases from Part 0 does this case illustrate?</div>
+    <div class="q">Which pair of biases from Part 1 does this case illustrate?</div>
     <div class="options">
       <button class="opt" data-correct="1" data-why="Yes. Representation bias (the benchmarks were mostly lighter-skinned) and evaluation bias (a single overall number was used to judge the system).">Representation bias and evaluation bias.</button>
       <button class="opt" data-why="Not quite. Nothing here is about a stand-in label or a feature.">Proxy bias and deployment bias.</button>
@@ -381,13 +382,13 @@
   <div class="quiz" data-id="c5-q1">
     <div class="q">Black women have a selection rate of 10%, but only 70 applicants. What should an honest audit report say?</div>
     <div class="options">
-      <button class="opt" data-why="Not quite. A rate based on 70 people (7 selections) is shaky, as you saw with plausible ranges in Part 3.">"The ratio is exactly 0.27, so the tool is certainly biased against Black women."</button>
+      <button class="opt" data-why="Not quite. A rate based on 70 people (7 selections) is shaky, as the lecture's sample-size example showed.">"The ratio is exactly 0.27, so the tool is certainly biased against Black women."</button>
       <button class="opt" data-correct="1" data-why="Yes. Report the rate with the counts and a plausible range. The ratio is far below 0.80, which is a reason to look closer, but with a small group do not over-claim, and do not hide the group by leaving it out either.">"The ratio is about 0.27, a serious warning sign. It rests on only 70 applicants and 7 selections, so the range is wide and needs more data and a closer look."</button>
       <button class="opt" data-why="Not quite. Leaving a group out because it is small hides exactly the people at risk of being missed.">"The group is small, so we will not report it."</button>
     </div>
     <div class="feedback"></div>
   </div>
-  <div class="callout"><strong>Audits are a start, not a cure.</strong> A law that requires an audit makes the numbers visible. Whether anything changes depends on what is audited, who checks, what counts as passing, and who enforces. Those are the questions from the model card in Part 6 of the lecture, asked about a whole city.</div>
+  <div class="callout"><strong>Audits are a start, not a cure.</strong> A law that requires an audit makes the numbers visible. Whether anything changes depends on what is audited, who checks, what counts as passing, and who enforces. Those are the questions from the model card in Part 5 of the lecture, asked about a whole city.</div>
 </section>
 
 <!-- ===================== DEBRIEF ===================== -->
@@ -395,12 +396,12 @@
   <h2>Debrief · What do these cases have in common?</h2>
   <p class="lede">Each case is a different door into the same room. Match each case to the lecture's tools.</p>
   <table class="data map" id="debrief-map">
-    <tr><th>Case</th><th>Kinds of bias (Part 0)</th><th>The check that would show it</th><th>Lecture part</th></tr>
-    <tr><td>1 · Hiring tool</td><td>Historical, proxy</td><td>Selection rate and impact ratio by group; look for proxies instead of only deleting columns</td><td>1, 4</td></tr>
-    <tr><td>2 · COMPAS</td><td>Measurement (arrest as label); different base rates</td><td>FPR, FNR, precision by group; the three fairness criteria; base rates</td><td>1</td></tr>
-    <tr><td>3 · Health algorithm</td><td>Proxy / measurement</td><td>Of the sickest patients in each group, how many are flagged (TPR); check what the label really measures</td><td>1, 4</td></tr>
-    <tr><td>4 · Face analysis</td><td>Representation, evaluation</td><td>Per-group error with counts and plausible ranges; who is in the test set</td><td>3</td></tr>
-    <tr><td>5 · NYC Local Law 144</td><td>Governance: making audits required and public</td><td>Impact ratios by category; small-group handling; what a model card should say</td><td>1, 3, 6</td></tr>
+    <tr><th>Case</th><th>Kinds of bias (Part 1)</th><th>The check that would show it</th><th>Lecture part</th></tr>
+    <tr><td>1 · Hiring tool</td><td>Historical, proxy</td><td>Selection rate and impact ratio by group; look for proxies instead of only deleting columns</td><td>2, 4</td></tr>
+    <tr><td>2 · COMPAS</td><td>Measurement (arrest as label); different base rates</td><td>FPR, FNR, precision by group; the three fairness criteria; base rates</td><td>2</td></tr>
+    <tr><td>3 · Health algorithm</td><td>Proxy / measurement</td><td>Of the sickest patients in each group, how many are flagged (TPR); check what the label really measures</td><td>2, 4</td></tr>
+    <tr><td>4 · Face analysis</td><td>Representation, evaluation</td><td>Per-group error with counts and plausible ranges; who is in the test set</td><td>3 (sample sizes), appendix B</td></tr>
+    <tr><td>5 · NYC Local Law 144</td><td>Governance: making audits required and public</td><td>Impact ratios by category; small-group handling; what a model card should say</td><td>2, 3, 5, appendix A</td></tr>
   </table>
 
   <h3>Why this is serious</h3>
@@ -597,7 +598,7 @@
       "<strong>Missed (false negative rate)</strong>" + bar("Black defendants", b.fnr) + bar("White defendants", w.fnr, "b2");
     var ratio = Math.min(b.sel, w.sel) / Math.max(b.sel, w.sel);
     document.getElementById("c2-lens").innerHTML =
-      "<tr><th>Lens (lecture Part 1)</th><th>Black</th><th>White</th><th>Reading</th></tr>" +
+      "<tr><th>Lens (lecture Part 2)</th><th>Black</th><th>White</th><th>Reading</th></tr>" +
       "<tr><td>People in this table</td><td>" + b.n.toLocaleString("en-US") + "</td><td>" + w.n.toLocaleString("en-US") + "</td><td>counts behind each rate</td></tr>" +
       "<tr><td>Base rate (rearrested in 2 years)</td><td>" + pct(b.base) + "</td><td>" + pct(w.base) + "</td><td>groups differ</td></tr>" +
       "<tr><td>Flag rate (demographic parity)</td><td>" + pct(b.sel) + "</td><td>" + pct(w.sel) + "</td><td>ratio " + ratio.toFixed(2) + " (below 0.80)</td></tr>" +

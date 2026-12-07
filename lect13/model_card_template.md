@@ -1,53 +1,79 @@
-# Model card template (CS383)
+# Model Card Template (CS383)
 
-Copy this file, fill in every section, and keep it short (one page). Use plain language. If you do not know something, say so instead of leaving it out. Keep **what you observed**, **what might explain it**, and **what you could not check** in separate places.
+A **model card** is a short document that travels with a model, so a reader can decide whether to trust it. Use it for your capstone ethics and limitations reflection. About one page is enough.
 
-## Model details
-- **Name and version:**
-- **What it does (one sentence):**
-- **Model type and inputs:**
-- **Who built it and when:**
+**Rules for a good card**
 
-## Intended use
-- **Who is it for, and what decision does it support?**
-- **What is the cost of a wrong prediction, and who bears it?**
+- Be specific. Use real numbers, with the number of cases behind them.
+- Keep three things apart: what you **observed**, what **might explain** it, and what you **could not check**.
+- Never write "the model is unbiased" or "the model is fair." Write what you checked, for which groups, with which measures, and what you found.
 
-## Not intended for
-- **Uses that would be inappropriate or risky:**
+Works for classification, regression, and clustering projects. The best measures depend on your model type; see the hints under section 3.
 
-## Data
-- **Where the data came from, and how it was collected:**
-- **How many rows, over what time period:**
-- **What is missing or unrepresentative (who or what is not in the data):**
-- **Cleaning steps and anything you dropped (with counts and reasons):**
-- **Assumptions behind the label** (for example, what "closed", "default", or "positive" really means, and what it does not mean):
+---
 
-## Model and decision rule
-- **Threshold or decision rule, and how it was chosen** (say whether it was chosen on validation data, fixed in advance, or tuned on the test set; it should not be the last one):
+## Model card: *(project name)*
 
-## Overall performance
-- **Results on a test set the model never saw, with a baseline** (for example the majority-class baseline computed from the training data, or a simple rule):
+### 1. Intended use
 
-## Observed performance by group
-Report only what you measured. Include the number of cases behind each rate.
+What is the model designed to do, for whom, and what decision does it support? Also say what it is **not** meant for.
 
-| Group | Cases | Positives | Negatives | Selection rate | TPR (recall) | FPR | Precision |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| | | | | | | | |
+- Intended use:
+- Not intended for:
 
-- Mark any rate with too few cases behind it (for example fewer than 30) and leave it out of "lowest / highest" comparisons. Write `n/a` when a rate is undefined.
-- **Gaps you observed** (selection rate, TPR, FPR, and the disparate impact ratio, labeled as a screening signal only):
+### 2. Data limitations
 
-For regression, clustering, or other project types, replace the table with the per-group checks that fit your project (for example average signed error per group, or the group makeup of each cluster).
+What might be missing, biased, or underrepresented in the data?
 
-## Possible explanations (not shown by this audit)
-- **What might explain the gaps** (different base rates, proxies, how the label was recorded, ...). These are hypotheses, not findings.
+- Where the data came from, and the period it covers:
+- What the label or target really measures (is it a stand-in for what you care about?):
+- Who or what is missing or thin in the data (groups, places, times):
+- Groups you **cannot see** in the data (for example age, income, language, disability):
 
-## Limitations
-- **Which groups did you audit, and which important groups could you *not* see in the data?** (Do not say or imply the model is "unbiased" or "fair". Say what you checked.)
-- **Small groups and uncertainty:**
-- **Known failure modes and risks:**
+### 3. Model performance
 
-## Future validation and monitoring
-- **What new data or time period would you test on before any real use?**
-- **Who would you involve, and how would you monitor the model over time?**
+How well does the model perform overall, and across the groups that matter? Always show the group sizes.
+
+- Overall result, compared with a simple baseline:
+- Results by group, with counts:
+
+| Group | Number of cases | Measure 1 | Measure 2 | Notes (small group? undefined?) |
+|---|---:|---:|---:|---|
+| | | | | |
+
+Which measures to use depends on your project:
+
+| Project type | Compare across groups | Watch for |
+|---|---|---|
+| **Classification** | counts, true positive rate (TPR), false positive rate (FPR), flag rate | small groups, different base rates, the threshold you chose |
+| **Regression** | average error and average *signed* error (over- or under-predicting?), with counts | accurate on average but consistently too low or too high for one group |
+| **Clustering** | who is in each cluster; whether clusters mostly recreate group lines | there is no "correct" answer to check against, so be careful what a cluster "means" |
+| **Other** (ranking, recommendation, text, image) | who is served, shown, or ranked; error or exposure by group | choose measures that match the harm, and say what you cannot measure |
+
+If you chose a threshold or tuned anything, say whether you used **validation** data (not the test set) and that you evaluated the final choice once on the test set.
+
+### 4. Potential harm
+
+Who might be negatively affected when the model makes mistakes?
+
+- Mistake type 1 (for example a false positive) affects:
+- Mistake type 2 (for example a false negative) affects:
+- Who bears the cost, and can they notice or appeal?
+
+### 5. Responsible use
+
+When should the model be used, and when should it **not** be?
+
+- Use it for:
+- Do **not** use it for:
+- Needs a human to review:
+- Before real use we would: validate on newer data, audit with the groups and measures that matter for the real decision, involve the people affected, and monitor results over time.
+
+---
+
+## Before you submit
+
+- [ ] Every number has a count behind it.
+- [ ] I separated observed results, possible explanations, and what I could not check.
+- [ ] I named the groups I **could not** check.
+- [ ] I did not claim the model is "unbiased" or "fair."
