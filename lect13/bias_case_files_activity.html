@@ -3,455 +3,511 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CS383 — Lecture 13 Unplugged Activity: Bias Case Files</title>
+<title>CS383 Lecture 13 Unplugged Activity: Bias Case Files</title>
 <style>
   :root {
-    --ink: #1f2430; --muted: #5b6472; --bg: #fafaf8; --card-shadow: 0 2px 6px rgba(0,0,0,0.08);
-    --correct-bg: #e6f6ec; --correct-border: #2f9e56; --correct-text: #1e6b3a;
-    --incorrect-bg: #fdecec; --incorrect-border: #d64545; --incorrect-text: #a3302f;
-    --warn-bg: #fff6e0; --warn-border: #d69a1f; --warn-text: #8a6100;
-    --accent: #2b6cb0; --real: #1d4e89; --toy: #b45f06;
+    --ink: #1f2430; --muted: #4f5866; --bg: #fafaf8; --panel: #ffffff; --line: #cfcdc3; --soft: #f5f4ef;
+    --accent: #1f5fa6; --accent-soft: #eaf2fb; --accent-text: #ffffff;
+    --good-bg: #e6f6ec; --good-line: #23814a; --good-text: #17592f;
+    --bad-bg: #fdecec; --bad-line: #c23a3a; --bad-text: #8f2323;
+    --warn-bg: #fff6e0; --warn-line: #b27a00; --warn-text: #6f4d00;
+    --real-bg: #e3edf9; --real-text: #163f70; --made-bg: #fdeccf; --made-text: #7a3e00;
+    --shadow: 0 2px 6px rgba(0,0,0,0.08); --focus: #ff9900;
   }
+  body.hc {
+    --ink: #000; --muted: #1a1a1a; --bg: #fff; --panel: #fff; --line: #000; --soft: #fff;
+    --accent: #0a2f73; --accent-soft: #fff; --good-bg: #fff; --good-line: #005a1f; --good-text: #003d14;
+    --bad-bg: #fff; --bad-line: #a00000; --bad-text: #7a0000; --warn-bg: #fff; --warn-line: #6a4800; --warn-text: #3d2900;
+    --real-bg: #fff; --real-text: #0a2f73; --made-bg: #fff; --made-text: #5c2f00; --shadow: none;
+  }
+  body.hc .panel, body.hc .quiz, body.hc .story, body.hc .callout, body.hc .stakes, body.hc .resume { border: 2px solid #000; }
+  html { font-size: 100%; }
+  html.lg { font-size: 125%; }
   * { box-sizing: border-box; }
-  body { margin: 0; padding: 32px 20px 80px; background: var(--bg); color: var(--ink);
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
-  header { max-width: 900px; margin: 0 auto 24px; text-align: center; }
-  header h1 { font-size: 27px; margin: 0 0 8px; }
-  header p { color: var(--muted); font-size: 15px; line-height: 1.5; margin: 4px 0; }
-  #progressWrap { max-width: 760px; margin: 0 auto 26px; }
-  #progressTrack { display: flex; gap: 6px; margin-bottom: 8px; }
-  .progress-seg { flex: 1; height: 8px; border-radius: 4px; background: #e2e0d8; cursor: pointer; }
-  .progress-seg.done { background: #2f9e56; }
-  .progress-seg.active { background: #f0b93d; }
-  #stageLabel { text-align: center; font-weight: 700; font-size: 15px; color: var(--muted); }
-  #app { max-width: 820px; margin: 0 auto 30px; }
-  .panel { background: #fff; border-radius: 16px; box-shadow: var(--card-shadow); padding: 28px 28px 24px; margin-bottom: 20px; display: none; }
-  .panel.show { display: block; }
-  .panel h2 { margin: 0 0 6px; font-size: 22px; }
-  .panel h3 { margin: 22px 0 6px; font-size: 16px; }
-  .lede { color: var(--muted); font-size: 15px; line-height: 1.55; margin: 0 0 14px; }
-  p, li { line-height: 1.55; font-size: 15px; }
+  body { margin: 0; padding: 1.5rem 1.25rem 5rem; background: var(--bg); color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; line-height: 1.6; }
+  .skip { position: absolute; left: -999px; top: 0; background: var(--accent); color: #fff; padding: .6rem 1rem; z-index: 10; }
+  .skip:focus { left: .5rem; top: .5rem; }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  header { max-width: 56rem; margin: 0 auto 1rem; text-align: center; }
+  header h1 { font-size: 1.75rem; margin: 0 0 .4rem; }
+  header p { color: var(--muted); font-size: 1rem; margin: .3rem 0; }
+  .toolbar { display: flex; gap: .5rem; justify-content: center; flex-wrap: wrap; margin: .8rem 0 1rem; }
+  .toolbar button { background: var(--panel); color: var(--ink); border: 2px solid var(--line); box-shadow: none; font-size: .9rem; padding: .4rem .8rem; }
+  .toolbar button[aria-pressed="true"] { background: var(--accent); color: #fff; border-color: var(--accent); }
+  #progressWrap { max-width: 47rem; margin: 0 auto 1.5rem; }
+  #progressTrack { display: flex; gap: .4rem; margin: 0 0 .5rem; padding: 0; list-style: none; }
+  #progressTrack li { flex: 1; }
+  .progress-seg { display: block; width: 100%; height: .9rem; border-radius: .45rem; background: #d9d6cb; border: 2px solid transparent; padding: 0; box-shadow: none; cursor: pointer; }
+  .progress-seg.done { background: var(--good-line); }
+  .progress-seg[aria-current="step"] { background: #f0b93d; border-color: var(--ink); }
+  body.hc .progress-seg { background: #fff; border-color: #000; }
+  body.hc .progress-seg.done { background: #000; }
+  body.hc .progress-seg[aria-current="step"] { background: #ffcc00; }
+  #stageLabel { text-align: center; font-weight: 700; font-size: 1rem; color: var(--muted); }
+  main { max-width: 51rem; margin: 0 auto 2rem; }
+  .panel { background: var(--panel); border-radius: 1rem; box-shadow: var(--shadow); padding: 1.75rem; margin-bottom: 1.25rem; display: none; }
+  .panel.show, body.all .panel { display: block; }
+  .panel h2 { margin: 0 0 .4rem; font-size: 1.45rem; line-height: 1.3; }
+  .panel h2:focus { outline: none; }
+  .panel h3 { margin: 1.5rem 0 .4rem; font-size: 1.1rem; }
+  .lede { color: var(--muted); margin: 0 0 .9rem; }
+  p, li { font-size: 1rem; }
   .hidden { display: none !important; }
-  button { font: inherit; font-weight: 700; font-size: 14px; border: none; border-radius: 10px; padding: 10px 16px; cursor: pointer;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.15); transition: transform .1s; }
-  button:active { transform: translateY(1px); }
-  button:disabled { opacity: .4; cursor: default; }
-  .btn-nav { background: var(--accent); color: #fff; }
-  .btn-nav.back { background: #e2e0d8; color: var(--ink); }
-  .btn-pick { background: #fff; border: 2px solid #cfcdc3; color: var(--ink); }
-  .btn-small { padding: 6px 12px; font-size: 13px; }
-  .navrow { display: flex; justify-content: space-between; max-width: 820px; margin: 0 auto; }
-  .tag { display: inline-block; padding: 2px 9px; border-radius: 20px; font-size: 11px; font-weight: 800; letter-spacing: .04em; vertical-align: middle; margin-right: 6px; }
-  .tag.real { background: #e3edf9; color: var(--real); }
-  .tag.toy { background: #fdeccf; color: var(--toy); }
-  .stakes { margin: 14px 0; padding: 13px 16px; border-radius: 10px; background: var(--incorrect-bg); border-left: 4px solid var(--incorrect-border); font-size: 14px; line-height: 1.55; }
-  .stakes strong { color: var(--incorrect-text); }
-  .callout { margin: 16px 0; padding: 13px 16px; border-radius: 10px; background: #eef4fb; border-left: 4px solid var(--accent); font-size: 14px; line-height: 1.55; }
+  button { font: inherit; font-weight: 700; font-size: .95rem; border: none; border-radius: .6rem; padding: .6rem 1rem; cursor: pointer; box-shadow: 0 1px 3px rgba(0,0,0,.18); }
+  button:disabled { opacity: .5; cursor: default; }
+  .btn-nav { background: var(--accent); color: #fff; min-width: 7rem; }
+  .btn-nav.back { background: #e2e0d8; color: #1f2430; }
+  body.hc .btn-nav.back { background: #fff; color: #000; border: 2px solid #000; }
+  .btn-small { padding: .4rem .8rem; font-size: .9rem; background: var(--accent); color: #fff; }
+  .btn-quiet { background: var(--panel); color: var(--ink); border: 2px solid var(--line); box-shadow: none; padding: .4rem .8rem; font-size: .9rem; }
+  .tag { display: inline-block; padding: .1rem .6rem; border-radius: 1rem; font-size: .75rem; font-weight: 800; letter-spacing: .04em; margin-right: .4rem; border: 1px solid currentColor; }
+  .tag.real { background: var(--real-bg); color: var(--real-text); }
+  .tag.made { background: var(--made-bg); color: var(--made-text); }
+  .stakes, .callout, .story, .resume, .quiz { border-radius: .7rem; padding: .9rem 1.1rem; margin: 1rem 0; }
+  .stakes { background: var(--bad-bg); border-left: 5px solid var(--bad-line); }
+  .stakes strong { color: var(--bad-text); }
+  .callout { background: var(--accent-soft); border-left: 5px solid var(--accent); }
   .callout strong { color: var(--accent); }
-  .callout.warm { background: var(--warn-bg); border-left-color: var(--warn-border); }
+  .callout.warm { background: var(--warn-bg); border-left-color: var(--warn-line); }
   .callout.warm strong { color: var(--warn-text); }
-  .story { background: #f5f4ef; border-radius: 12px; padding: 14px 18px; margin: 12px 0; font-size: 14.5px; }
-  .story ul { margin: 6px 0 0; padding-left: 20px; }
-  .quiz { background: #f5f4ef; border-radius: 12px; padding: 16px 18px; margin: 16px 0; }
-  .quiz .q { font-weight: 700; margin-bottom: 10px; line-height: 1.45; }
-  .quiz .options { display: flex; flex-direction: column; gap: 8px; }
-  .quiz .opt { background: #fff; border: 2px solid #e2e0d8; border-radius: 10px; padding: 9px 14px; font-weight: 600; font-size: 14px; text-align: left; box-shadow: none; line-height: 1.4; }
-  .quiz .opt.correct { background: var(--correct-bg); border-color: var(--correct-border); color: var(--correct-text); }
-  .quiz .opt.incorrect { background: var(--incorrect-bg); border-color: var(--incorrect-border); color: var(--incorrect-text); }
-  .feedback { margin-top: 10px; font-size: 14px; line-height: 1.5; min-height: 18px; }
-  .feedback.right { color: var(--correct-text); } .feedback.wrong { color: var(--incorrect-text); }
-  table.data { border-collapse: collapse; width: 100%; font-size: 14px; margin: 10px 0; }
-  table.data th, table.data td { padding: 7px 10px; text-align: center; border-bottom: 1px solid #e2e0d8; }
-  table.data th { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .03em; }
+  .story { background: var(--soft); }
+  .story ul { margin: .4rem 0 0; padding-left: 1.3rem; }
+  .story li { margin-bottom: .4rem; }
+  .quiz { background: var(--soft); }
+  .quiz .q { font-weight: 700; margin-bottom: .6rem; }
+  .quiz .options { display: flex; flex-direction: column; gap: .5rem; }
+  .quiz .opt { background: var(--panel); color: var(--ink); border: 2px solid var(--line); box-shadow: none; text-align: left; font-weight: 600; font-size: .95rem; padding: .6rem .9rem; }
+  .quiz .opt.correct { background: var(--good-bg); border-color: var(--good-line); color: var(--good-text); }
+  .quiz .opt.incorrect { background: var(--bad-bg); border-color: var(--bad-line); color: var(--bad-text); }
+  .feedback { margin-top: .6rem; min-height: 1.2rem; font-size: .95rem; }
+  .feedback.right { color: var(--good-text); } .feedback.wrong { color: var(--bad-text); }
+  .feedback .mark { font-weight: 800; }
+  table.data { border-collapse: collapse; width: 100%; font-size: .95rem; margin: .6rem 0; }
+  table.data caption { text-align: left; font-weight: 700; padding: .3rem 0; }
+  table.data th, table.data td { padding: .5rem .6rem; text-align: center; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  table.data th { color: var(--muted); font-size: .8rem; font-weight: 700; }
   table.data td:first-child, table.data th:first-child { text-align: left; font-weight: 700; }
   table.data td.hl { background: var(--warn-bg); font-weight: 700; }
-  input[type=text] { width: 72px; font: inherit; padding: 5px 8px; border: 2px solid #cfcdc3; border-radius: 8px; text-align: center; }
-  input[type=text].ok { border-color: var(--correct-border); background: var(--correct-bg); }
-  input[type=text].no { border-color: var(--incorrect-border); background: var(--incorrect-bg); }
-  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
-  .chip { background: #fff; border: 2px solid #cfcdc3; border-radius: 20px; padding: 6px 13px; font-weight: 600; font-size: 14px; box-shadow: none; }
-  .chip.picked { border-color: var(--accent); background: #eef4fb; }
-  .chip.rep { border-color: var(--incorrect-border); background: var(--incorrect-bg); color: var(--incorrect-text); }
-  .chip.neu { border-color: var(--correct-border); background: var(--correct-bg); color: var(--correct-text); }
-  .resume { background: #fff; border: 1px solid #cfcdc3; border-radius: 10px; padding: 14px 18px; margin: 10px 0; font-size: 14px; }
-  .resume .line { margin: 6px 0; }
-  .bar-row { display: flex; align-items: center; gap: 10px; margin: 6px 0; font-size: 14px; }
-  .bar-row .lbl { width: 150px; font-weight: 700; }
-  .bar-track { flex: 1; background: #ece9df; border-radius: 6px; height: 22px; position: relative; }
-  .bar-fill { height: 100%; border-radius: 6px; background: var(--accent); }
-  .bar-fill.b2 { background: #d69a1f; }
-  .bar-val { width: 62px; text-align: right; font-weight: 700; }
-  .dots { display: flex; gap: 4px; margin: 4px 0 2px; flex-wrap: wrap; }
-  .dot { width: 22px; height: 22px; border-radius: 50%; border: 2px solid #b8b2a3; background: #fff; font-size: 9px; display: flex; align-items: center; justify-content: center; color: #8a8471; }
-  .dot.flag { background: #2b6cb0; border-color: #2b6cb0; color: #fff; }
-  .dot.sick { border-color: #d64545; }
-  .slider-row { display: flex; align-items: center; gap: 12px; margin: 10px 0; font-size: 14px; flex-wrap: wrap; }
-  .slider-row input[type=range] { flex: 1; min-width: 180px; }
-  .toggle { display: flex; gap: 8px; margin: 8px 0; flex-wrap: wrap; }
-  .toggle button { background: #fff; border: 2px solid #cfcdc3; box-shadow: none; }
-  .toggle button.on { border-color: var(--accent); background: #eef4fb; color: var(--accent); }
-  .route-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-top: 14px; }
-  .route { text-align: left; padding: 14px; line-height: 1.4; background: #fff; border: 2px solid #cfcdc3; box-shadow: none; }
-  .route.on { border-color: var(--accent); background: #eef4fb; }
-  .route .rt { display: block; font-size: 15px; } .route .rs { display: block; font-size: 12px; font-weight: 500; opacity: .75; margin-top: 3px; }
-  .map td { vertical-align: top; text-align: left !important; font-size: 13.5px; }
-  .src li { margin-bottom: 9px; font-size: 14px; }
-  .src a { color: var(--accent); word-break: break-word; }
-  .small-note { font-size: 12.5px; color: var(--muted); margin-top: 6px; }
-  code { background: #f0efe9; padding: 1px 6px; border-radius: 5px; font-size: 13px; }
-  footer { max-width: 900px; margin: 34px auto 0; text-align: center; color: var(--muted); font-size: 13px; }
-  @media print { .panel { display: block !important; box-shadow: none; page-break-inside: avoid; } .navrow, #progressWrap { display: none; } }
+  table.map td { text-align: left !important; vertical-align: top; font-weight: 400 !important; }
+  table.map td:first-child { font-weight: 700 !important; }
+  .scroll { overflow-x: auto; }
+  label { font-weight: 600; }
+  input[type=text] { width: 5rem; font: inherit; padding: .3rem .5rem; border: 2px solid var(--muted); border-radius: .5rem; text-align: center; background: #fff; color: #000; }
+  input[type=text].ok { border-color: var(--good-line); background: var(--good-bg); }
+  input[type=text].no { border-color: var(--bad-line); background: var(--bad-bg); }
+  .row { display: flex; align-items: center; gap: .6rem; margin: .7rem 0; flex-wrap: wrap; }
+  .fb { font-weight: 600; }
+  .chips { display: flex; flex-wrap: wrap; gap: .5rem; margin: .4rem 0; }
+  .chip { background: var(--panel); color: var(--ink); border: 2px solid var(--line); border-radius: 1.2rem; padding: .3rem .8rem; font-weight: 600; box-shadow: none; }
+  .chip[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
+  .chip.rep { border-color: var(--bad-line); background: var(--bad-bg); color: var(--bad-text); }
+  .chip.neu { border-color: var(--good-line); background: var(--good-bg); color: var(--good-text); }
+  .chip .badge { font-size: .75rem; font-weight: 800; margin-left: .3rem; }
+  .resume { background: #fff; color: #1f2430; border: 1px solid var(--line); }
+  .resume .line { margin: .5rem 0; }
+  .bar-row { display: flex; align-items: center; gap: .6rem; margin: .4rem 0; font-size: .95rem; }
+  .bar-row .lbl { width: 9.5rem; font-weight: 700; }
+  .bar-track { flex: 1; background: #ece9df; border-radius: .4rem; height: 1.4rem; }
+  .bar-fill { height: 100%; border-radius: .4rem; background: var(--accent); }
+  .bar-fill.b2 { background: #b27a00; }
+  body.hc .bar-track { background: #fff; border: 2px solid #000; }
+  .bar-val { width: 4.2rem; text-align: right; font-weight: 700; }
+  .dots { display: flex; gap: .25rem; margin: .3rem 0; flex-wrap: wrap; }
+  .dot { width: 1.4rem; height: 1.4rem; border-radius: 50%; border: 2px solid #8a8471; background: #fff; }
+  .dot.flag { background: var(--accent); border-color: var(--accent); }
+  .dot.sick { border-color: var(--bad-line); border-width: 3px; }
+  .dot.sick.flag::after { content: ""; }
+  .toggle { display: flex; gap: .5rem; margin: .5rem 0; flex-wrap: wrap; }
+  .toggle button { background: var(--panel); color: var(--ink); border: 2px solid var(--line); box-shadow: none; }
+  .toggle button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+  input[type=range] { flex: 1; min-width: 11rem; height: 1.6rem; }
+  .route-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: .8rem; margin-top: .8rem; }
+  .route { text-align: left; background: var(--panel); color: var(--ink); border: 2px solid var(--line); box-shadow: none; padding: 1rem; }
+  .route[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
+  .route .rt { display: block; font-size: 1.05rem; } .route .rs { display: block; font-size: .9rem; font-weight: 500; margin-top: .2rem; }
+  details { background: var(--soft); border-radius: .6rem; padding: .6rem 1rem; margin: 1rem 0; }
+  summary { cursor: pointer; font-weight: 700; }
+  details dl { margin: .6rem 0 0; } details dt { font-weight: 700; margin-top: .5rem; } details dd { margin: 0 0 0 1rem; }
+  .src li { margin-bottom: .7rem; } .src a { color: var(--accent); word-break: break-word; }
+  .small-note { font-size: .88rem; color: var(--muted); margin-top: .4rem; }
+  .navrow { display: flex; justify-content: space-between; max-width: 51rem; margin: 0 auto; }
+  body.all .navrow, body.all #progressWrap { display: none; }
+  footer { max-width: 56rem; margin: 2rem auto 0; text-align: center; color: var(--muted); font-size: .85rem; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  @media (prefers-reduced-motion: no-preference) { button { transition: transform .1s; } button:active { transform: translateY(1px); } }
+  @media print { .panel { display: block !important; box-shadow: none; page-break-inside: avoid; } .navrow, #progressWrap, .toolbar, .skip { display: none; } }
 </style>
 </head>
 <body>
+<a class="skip" href="#app">Skip to the activity</a>
 <header>
   <h1>Bias Case Files</h1>
-  <p><strong>CS383 — Lecture 13 unplugged activity.</strong> When models fail real people: documented cases, the numbers behind them, and the audit tools from today's lecture.</p>
-  <p>Work in pairs. Predict before you reveal. About 10 to 22 minutes depending on the route you pick.</p>
+  <p><strong>CS383 Lecture 13 unplugged activity.</strong> Real cases where computer programs treated people unfairly, the numbers behind them, and the checks from today's lecture.</p>
+  <p>Work in pairs. Try each question before you look at the answer. It takes about 10 to 16 minutes.</p>
+  <div class="toolbar" role="group" aria-label="Display options">
+    <button type="button" id="optLarge" aria-pressed="false">Larger text</button>
+    <button type="button" id="optContrast" aria-pressed="false">High contrast</button>
+    <button type="button" id="optAll" aria-pressed="false">Show everything on one page</button>
+  </div>
 </header>
 
-<div id="progressWrap"><div id="progressTrack"></div><div id="stageLabel"></div></div>
+<nav id="progressWrap" aria-label="Progress through the activity">
+  <ol id="progressTrack"></ol>
+  <div id="stageLabel"></div>
+</nav>
 
-<div id="app">
+<main id="app">
 
 <!-- ===================== INTRO ===================== -->
-<section class="panel" id="s-intro" data-label="Why this matters">
-  <h2>These cases are real</h2>
-  <p class="lede">Every case in this activity comes from published reporting or a peer-reviewed study. Behind each number is a person: a job candidate, a defendant, a patient, a face that was misread.</p>
-  <p>You will see two kinds of numbers, and the page always tells you which is which:</p>
-  <p><span class="tag real">REAL</span> a number published by the reporters or researchers (the source is listed at the end).<br>
-     <span class="tag toy">TOY</span> a small made-up example that illustrates a <em>mechanism</em>. It is not data from the real case.</p>
-  <div class="callout"><strong>Vocabulary.</strong> The lecture's three bias sources are <em>historical</em>, <em>representation</em>, and <em>measurement</em>. Three more names appear here: <em>proxy</em> (a feature that stands in for something left out; Part 4), <em>evaluation</em> (testing in a way that hides some groups), and <em>deployment</em> (using a model for something it was not designed for). Each is explained where it appears.</div>
-  <div class="callout warm"><strong>The pattern to watch for.</strong> In none of these cases did anyone set out to discriminate. The harm came from ordinary choices: which history to learn from, what to use as the label, who was in the test set, which error rate to look at. Those are exactly the choices from today's lecture.</div>
+<section class="panel" id="s-intro" data-label="Why this matters" aria-labelledby="h-intro">
+  <h2 id="h-intro" tabindex="-1">These cases are real</h2>
+  <p class="lede">Every case here comes from news reporting or a published study. Behind each number are real people: someone applying for a job, someone who was arrested, a patient, a face that a computer misread.</p>
+  <p>Numbers come with one of two labels, so you always know what you are looking at:</p>
+  <p><span class="tag real">REAL</span> a number published by the reporters or researchers. The source is listed at the end.<br>
+     <span class="tag made">MADE-UP</span> a small example we invented to show how a problem works. It is <em>not</em> data from the real case.</p>
+  <div class="callout warm"><strong>What to watch for.</strong> In these stories nobody set out to be unfair. The problems came from ordinary choices: which past records to learn from, what to measure, who was in the test, which kind of mistake to look at. These are the same choices you make in today's lecture.</div>
+  <details>
+    <summary>Words used in this activity (open if you need them)</summary>
+    <dl>
+      <dt>Model or program</dt><dd>Software that learns patterns from past examples and then makes a prediction about a new one.</dd>
+      <dt>Flag</dt><dd>When the model marks a case, for example "high risk" or "needs extra help".</dd>
+      <dt>Wrongly flagged (a false positive)</dt><dd>The model flagged someone, but it should not have.</dd>
+      <dt>Wrongly missed (a false negative)</dt><dd>The model did not flag someone, but it should have.</dd>
+      <dt>Rate</dt><dd>A share out of a group, such as 12 out of 100 = 12%. Always ask: out of how many?</dd>
+      <dt>Group</dt><dd>People who share a feature we want to compare, such as gender or race.</dd>
+      <dt>Bias</dt><dd>A pattern where a model treats groups differently in a way that is unfair or unjustified. It does not need anyone to intend it.</dd>
+    </dl>
+  </details>
   <div class="quiz" data-id="intro-q">
-    <div class="q">Warm-up. A hiring model is never given a column called "gender". Can it still treat men and women differently?</div>
-    <div class="options">
-      <button class="opt" data-why="Not quite. Removing a column is called 'fairness through unawareness' (Part 4 of the lecture), and it does not remove the information. Other columns can carry it.">No. With no gender column it cannot know who is a woman.</button>
-      <button class="opt" data-correct="1" data-why="Yes. Other features (words, schools, activities, zip codes) can be correlated with gender, and a model learns whatever predicts the past decisions. You will see this happen in Case 1.">Yes. Other information can stand in for it.</button>
-      <button class="opt" data-why="Not quite. Models do not need a programmer to write a biased rule. They copy patterns in the data they are trained on.">Only if a programmer wrote a biased rule on purpose.</button>
+    <div class="q" id="q-intro">Warm-up. A hiring model is never given a column called "gender". Can it still treat men and women differently?</div>
+    <div class="options" role="group" aria-labelledby="q-intro">
+      <button type="button" class="opt" data-why="Removing a column does not remove the information. Other columns can carry it (see Part 4 of the lecture).">No. With no gender column it cannot know who is a woman.</button>
+      <button type="button" class="opt" data-correct="1" data-why="Other information (words, schools, activities, zip codes) can be linked to gender, and a model learns whatever helped it match past decisions. You will see this in Case 1.">Yes. Other information can stand in for it.</button>
+      <button type="button" class="opt" data-why="Models do not need someone to write an unfair rule. They copy the patterns in the examples they learn from.">Only if a programmer wrote an unfair rule on purpose.</button>
     </div>
-    <div class="feedback"></div>
+    <div class="feedback" role="status" aria-live="polite"></div>
   </div>
 </section>
 
 <!-- ===================== ROUTE ===================== -->
-<section class="panel" id="s-route" data-label="Choose your route">
-  <h2>Choose your route</h2>
-  <p class="lede">Pick how many case files your class has time for. You can change your mind later: the progress bar at the top shows the route, and you can click any step.</p>
-  <div class="route-grid">
-    <button class="route" data-route="quick"><span class="rt">Quick · about 10 min</span><span class="rs">Case 2 (criminal justice) and Case 3 (health care), then the debrief</span></button>
-    <button class="route on" data-route="standard"><span class="rt">Standard · about 18 min</span><span class="rs">Cases 1 to 4: hiring, criminal justice, health care, face analysis, then the debrief</span></button>
-    <button class="route" data-route="full"><span class="rt">Full · about 22 min</span><span class="rs">Everything above plus Case 5: New York City's law on hiring algorithms</span></button>
+<section class="panel" id="s-route" data-label="Choose your route" aria-labelledby="h-route">
+  <h2 id="h-route" tabindex="-1">Choose how many cases to do</h2>
+  <p class="lede">You can change your mind later. The progress bar at the top shows your steps, and you can jump to any step.</p>
+  <div class="route-grid" role="group" aria-label="Route">
+    <button type="button" class="route" data-route="quick" aria-pressed="false"><span class="rt">Short: about 10 minutes</span><span class="rs">Case 2 (a risk score used in court) and Case 3 (a health program), then the wrap-up</span></button>
+    <button type="button" class="route" data-route="standard" aria-pressed="true"><span class="rt">Full: about 16 minutes</span><span class="rs">Cases 1 to 4: hiring, court, health care, face analysis, then the wrap-up</span></button>
   </div>
-  <div class="callout"><strong>How each case works.</strong> (1) read the story, (2) predict before you see the numbers, (3) compute or play with the numbers, (4) name the kind of bias and the lecture tool that would have caught it.</div>
+  <div class="callout"><strong>Each case has four steps.</strong> (1) Read the story. (2) Predict what you will see. (3) Work with the numbers. (4) Name the kind of bias and the lecture check that would have caught it.</div>
 </section>
 
 <!-- ===================== CASE 1: AMAZON ===================== -->
-<section class="panel" id="s-c1" data-label="Case 1: Hiring">
-  <h2>Case 1 · The hiring tool that learned to prefer men</h2>
+<section class="panel" id="s-c1" data-label="Case 1: Hiring" aria-labelledby="h-c1">
+  <h2 id="h-c1" tabindex="-1">Case 1: A hiring program that learned to prefer men</h2>
   <p class="lede"><span class="tag real">REAL</span> Amazon, resume screening, 2014 to 2017 (reported by Reuters in 2018).</p>
-  <div class="story"><strong>What happened.</strong>
+  <div class="story"><strong>What happened</strong>
     <ul>
-      <li>Starting in 2014, a team at Amazon built a program to score job candidates' resumes from one to five stars, so recruiters could pick the "top five" out of 100.</li>
-      <li>By 2015 the company realized the system was not rating software developer and other technical candidates in a gender-neutral way.</li>
-      <li>The models were trained on resumes submitted to the company over <strong>10 years</strong>. Most of them came from men, a reflection of male dominance across the tech industry.</li>
-      <li>The system penalized resumes that included the word "women's" (for example in the name of a women's club) and downgraded graduates of two all-women's colleges.</li>
-      <li>Amazon edited the programs to be neutral to those terms. The people Reuters spoke to said that was no guarantee the machines would not find other ways to sort candidates that could be discriminatory. The team was disbanded by early 2017.</li>
+      <li>Amazon built a program to rate job applicants' resumes from one to five stars, so recruiters could quickly find the "top five" out of 100 resumes.</li>
+      <li>To teach the program, Amazon used resumes sent to the company over the previous <strong>10 years</strong>. Most were from men, which reflects how male-dominated the tech industry was.</li>
+      <li>By 2015 the company saw that the program was not rating software jobs fairly for women. It marked down resumes that contained the word "women's" (as in "women's chess club captain") and downgraded graduates of two all-women's colleges.</li>
+      <li>Amazon edited the program to ignore those words. People familiar with the project told Reuters that this was no guarantee the program would not find other unfair ways to sort candidates. The team was disbanded by early 2017.</li>
     </ul>
-    <div class="small-note">Accounts differ on how far the tool was used: Reuters' sources said recruiters looked at its recommendations but never relied solely on them; Amazon has said recruiters did not use it to evaluate candidates.</div>
+    <p class="small-note">Reports differ on how it was used. Reuters' sources said recruiters looked at the program's suggestions but never relied on them alone. Amazon has said recruiters never used it to judge candidates.</p>
   </div>
-  <div class="stakes"><strong>What was at stake.</strong> Who gets seen at all. A candidate screened out by a score never gets an interview, and never learns a model was involved.</div>
+  <div class="stakes"><strong>What was at stake.</strong> Who gets seen at all. A candidate screened out by a score may never get an interview and never learn that a program was involved.</div>
 
-  <h3>Step 1 · Predict</h3>
+  <h3>Step 1. Predict</h3>
   <div class="quiz" data-id="c1-q1">
-    <div class="q">The model was trained to mimic past hiring decisions. Why would that make it prefer men?</div>
-    <div class="options">
-      <button class="opt" data-why="Not quite. The engineers did not tell it to. Nothing in a model's training guarantees it will ignore patterns in the past.">Its engineers programmed it to prefer men.</button>
-      <button class="opt" data-correct="1" data-why="Yes. This is historical bias: the past data record an unequal industry, and a model rewarded for matching the past learns to match the inequality too.">The past data reflected an industry where most hires were men, and the model learned that pattern.</button>
-      <button class="opt" data-why="Not quite. The problem is not too little data. It is what the data records.">There were not enough resumes.</button>
+    <div class="q" id="q-c1-1">The program was taught to copy past hiring decisions. Why would that make it prefer men?</div>
+    <div class="options" role="group" aria-labelledby="q-c1-1">
+      <button type="button" class="opt" data-why="The engineers did not tell it to. Nobody has to write an unfair rule for a program to copy an unfair pattern.">Its engineers told it to prefer men.</button>
+      <button type="button" class="opt" data-correct="1" data-why="This is <strong>historical bias</strong>: the past records show an unequal industry, and a model rewarded for matching the past learns to match the inequality too.">The past data came from an industry where most hires were men, so the program learned that pattern.</button>
+      <button type="button" class="opt" data-why="The problem was not too little data. It was what the data recorded.">There were not enough resumes.</button>
     </div>
-    <div class="feedback"></div>
+    <div class="feedback" role="status" aria-live="polite"></div>
   </div>
 
-  <h3>Step 2 · Proxy hunt</h3>
-  <p>Below is a made-up resume (<span class="tag toy">TOY</span>). Tap the phrases a model <em>could</em> use as a stand-in for gender, then press <strong>Reveal</strong>.</p>
+  <h3>Step 2. Find the clues</h3>
+  <p>A <strong>proxy</strong> is a clue that stands in for something the model is not supposed to use. Below is a <span class="tag made">MADE-UP</span> resume. Select the phrases a model could use as a clue to gender, then press <strong>Reveal</strong>.</p>
   <div class="resume">
-    <div class="line"><strong>Education:</strong> B.S. Computer Science, <button class="chip" data-id="college">an all-women's college</button></div>
-    <div class="line"><strong>Skills:</strong> <button class="chip" data-id="python">Python</button> <button class="chip" data-id="sql">SQL</button></div>
-    <div class="line"><strong>Activities:</strong> <button class="chip" data-id="club">Captain, women's chess club</button> <button class="chip" data-id="vol">Volunteer tutor</button></div>
-    <div class="line"><strong>Experience:</strong> <button class="chip" data-id="exec">Executed a migration project</button> <button class="chip" data-id="cap">Captured new users with a redesign</button> <button class="chip" data-id="lead">Led a team of 5</button></div>
+    <div class="line"><strong>Education:</strong> B.S. Computer Science, <button type="button" class="chip" data-id="college" aria-pressed="false">an all-women's college</button></div>
+    <div class="line"><strong>Skills:</strong> <button type="button" class="chip" data-id="python" aria-pressed="false">Python</button> <button type="button" class="chip" data-id="sql" aria-pressed="false">SQL</button></div>
+    <div class="line"><strong>Activities:</strong> <button type="button" class="chip" data-id="club" aria-pressed="false">Captain, women's chess club</button> <button type="button" class="chip" data-id="vol" aria-pressed="false">Volunteer tutor</button></div>
+    <div class="line"><strong>Experience:</strong> <button type="button" class="chip" data-id="exec" aria-pressed="false">Executed a migration project</button> <button type="button" class="chip" data-id="cap" aria-pressed="false">Captured new users with a redesign</button> <button type="button" class="chip" data-id="lead" aria-pressed="false">Led a team of 5</button></div>
   </div>
-  <button class="btn-nav btn-small" id="c1-reveal">Reveal</button>
-  <div id="c1-reveal-box" class="hidden">
-    <div class="callout"><strong>What Reuters reported.</strong> Red phrases are ones the reporting says the system used: the word "women's", and the two all-women's colleges. A source also said it favored verbs more common on male engineers' resumes, such as "executed" and "captured". Green skills such as writing code were given little weight, because they were common across all applicants. Whether the other phrases mattered was not reported, so we cannot say. <strong>That is the point about proxies: you often cannot see which ones the model found.</strong></div>
+  <button type="button" class="btn-small" id="c1-reveal">Reveal</button>
+  <div id="c1-reveal-box" class="hidden" role="status">
+    <div class="callout"><strong>What Reuters reported.</strong> Phrases marked "named in the report" are ones the reporting says the program used: the word "women's" and the two all-women's colleges. A source also said it favored verbs more common on men's resumes, such as "executed" and "captured". Common skills like writing code got little weight (marked "little weight"). The reporting does not say whether the other phrases mattered. <strong>That is the problem with proxies: often you cannot see which ones the model found.</strong></div>
   </div>
 
-  <h3>Step 3 · Audit it with the lecture's tool</h3>
-  <p><span class="tag toy">TOY</span> Suppose a screening tool shortlists applicants like this. (Amazon never published its data. These numbers are made up for practice.)</p>
+  <h3>Step 3. Check the numbers</h3>
+  <p><span class="tag made">MADE-UP</span> Suppose a screening program shortlists applicants like this. (Amazon never published its numbers.) The <strong>selection rate</strong> is shortlisted ÷ applicants.</p>
   <table class="data">
-    <tr><th>Group</th><th>Applicants</th><th>Shortlisted</th><th>Selection rate</th></tr>
-    <tr><td>Men</td><td>500</td><td>150</td><td>30%</td></tr>
-    <tr><td>Women</td><td>500</td><td>60</td><td><input type="text" data-ans="12" data-tol="0.6" aria-label="women selection rate in percent"> %</td></tr>
+    <caption>Shortlisting results by group</caption>
+    <tr><th scope="col">Group</th><th scope="col">Applicants</th><th scope="col">Shortlisted</th><th scope="col">Selection rate</th></tr>
+    <tr><th scope="row">Men</th><td>500</td><td>150</td><td>30%</td></tr>
+    <tr><th scope="row">Women</th><td>500</td><td>60</td><td><label class="sr-only" for="c1-a">Women's selection rate in percent</label><input type="text" id="c1-a" inputmode="decimal" data-ans="12" data-tol="0.6"> %</td></tr>
   </table>
-  <div class="slider-row">Impact ratio = lowest selection rate ÷ highest = <input type="text" data-ans="0.40" data-tol="0.02" aria-label="impact ratio"> <button class="btn-pick btn-small chk-all" data-scope="c1-audit">Check</button> <span class="fb" id="c1-audit-fb"></span></div>
-  <div class="callout warm hidden" id="c1-audit-explain"><strong>Below 0.80.</strong> The four-fifths (80%) rule comes from US employment selection: federal guidelines adopted in 1978 treat a selection rate below four-fifths of the highest group's rate as generally evidence of adverse impact. It is a screening rule of thumb: it tells you where to look. Notice what it needs: <strong>group labels you can count</strong>. And note that Amazon's fix (removing "women's") would not change this audit's verdict if other proxies remained. That is why we audit <em>outcomes</em>, not only inputs.</div>
+  <div class="row"><label for="c1-b">Ratio = smaller rate ÷ larger rate =</label> <input type="text" id="c1-b" inputmode="decimal" data-ans="0.40" data-tol="0.02">
+    <button type="button" class="btn-small chk-all" data-scope="c1-audit">Check</button>
+    <button type="button" class="btn-quiet show-ans" data-scope="c1-audit">Show the answers</button>
+    <span class="fb" id="c1-audit-fb" role="status"></span></div>
+  <div class="callout warm hidden" id="c1-audit-explain"><strong>The ratio is 0.40, well below 0.80.</strong> A rule of thumb from US hiring guidelines (1978), the "four-fifths rule", says: if one group's selection rate is less than 80% of the highest group's rate, look closer. It tells you where to look; it does not prove anything by itself. Notice what the check needs: <strong>group labels you can count</strong>. And Amazon's fix (ignoring the word "women's") would not change the result if other clues remained. That is why we check <em>outcomes</em>, not only inputs.</div>
 
   <div class="quiz" data-id="c1-q2">
-    <div class="q">Which kinds of bias from Part 1 of the lecture are at work in this case?</div>
-    <div class="options">
-      <button class="opt" data-why="Partly. The measurement of what makes a 'good candidate' is also questionable, but the clearest causes are the ones below.">Evaluation bias only: they tested it wrong.</button>
-      <button class="opt" data-correct="1" data-why="Yes. Historical bias (the 10 years of mostly male resumes) plus proxy bias (words and schools standing in for gender). Removing the two obvious words did not remove the others.">Historical bias, plus proxy bias.</button>
-      <button class="opt" data-why="Not here. The point of this case is that nobody 'deployed it differently'. It misjudged candidates as designed.">Deployment bias only.</button>
+    <div class="q" id="q-c1-2">Which kinds of bias from Part 1 of the lecture are at work here?</div>
+    <div class="options" role="group" aria-labelledby="q-c1-2">
+      <button type="button" class="opt" data-why="Evaluation matters too, but the clearest causes are the ones in the correct answer.">Only evaluation bias: they tested it badly.</button>
+      <button type="button" class="opt" data-correct="1" data-why="<strong>Historical bias</strong> (10 years of mostly male resumes) plus <strong>proxy bias</strong> (words and schools standing in for gender). Removing two obvious words did not remove the rest.">Historical bias, plus proxy bias.</button>
+      <button type="button" class="opt" data-why="Nobody used the program for a different purpose here. It misjudged candidates the way it was built.">Only deployment bias: it was used the wrong way.</button>
     </div>
-    <div class="feedback"></div>
+    <div class="feedback" role="status" aria-live="polite"></div>
   </div>
 </section>
 
-<!-- ===================== CASE 2: COMPAS ===================== -->
-<section class="panel" id="s-c2" data-label="Case 2: Criminal justice">
-  <h2>Case 2 · The risk score and two kinds of mistakes</h2>
-  <p class="lede"><span class="tag real">REAL</span> COMPAS recidivism scores, Broward County, Florida (ProPublica analysis, 2016).</p>
-  <div class="story"><strong>What happened.</strong>
+<!-- ===================== CASE 2: RISK SCORE ===================== -->
+<section class="panel" id="s-c2" data-label="Case 2: Court risk score" aria-labelledby="h-c2">
+  <h2 id="h-c2" tabindex="-1">Case 2: A risk score used in court, and two kinds of mistakes</h2>
+  <p class="lede"><span class="tag real">REAL</span> A program called COMPAS in Broward County, Florida. ProPublica, a news organization, studied it in 2016.</p>
+  <div class="story"><strong>What happened</strong>
     <ul>
-      <li>COMPAS is a commercial tool that scores defendants on their "risk of recidivism" (committing a new crime). In Broward County the score was used to help decide who is released or detained before trial.</li>
-      <li>ProPublica obtained the scores for people booked in 2013 and 2014 and followed them for <strong>two years</strong>, counting a new arrest as recidivism.</li>
-      <li>A defendant was counted as "flagged" if the decile score was 5 or above (medium or high risk), the cutoff ProPublica used. The counts below come from ProPublica's public data as tabulated by Chouldechova (2017), for the 6,150 Black and white defendants left after ProPublica's filtering.</li>
+      <li>When someone is arrested, a judge may decide whether they can go home before their trial. In Broward County, judges could see a score from <strong>COMPAS</strong>, a program that rates how likely a person is to be <strong>arrested again</strong> in the next two years.</li>
+      <li>ProPublica got the scores for thousands of people arrested in 2013 and 2014. Then they checked who was <em>actually</em> arrested again within two years.</li>
+      <li>We say a person was <strong>flagged</strong> if the program rated them "medium" or "high" risk (a score of 5 or more out of 10).</li>
+      <li>The table below shows the counts for Black and white defendants. These are real counts from ProPublica's public data.</li>
     </ul>
   </div>
-  <div class="stakes"><strong>What was at stake.</strong> A wrong "higher risk" label can mean being detained before trial or being treated as a danger. A wrong "low risk" label can mean someone who goes on to commit a new crime is released. Both are errors; they hurt different people.</div>
+  <div class="stakes"><strong>What was at stake.</strong> Being flagged by mistake can mean being kept in jail before trial, or being treated as dangerous. Being missed by mistake can mean someone who goes on to commit a new crime is released. Both are mistakes, and they harm different people.</div>
 
-  <h3>Step 1 · Predict</h3>
+  <h3>Step 1. Predict</h3>
   <div class="quiz" data-id="c2-q1">
-    <div class="q">Overall accuracy is similar for the two groups: about 64% for Black and 67% for white defendants (you will compute this below). Do the two groups then get the same <em>kind</em> of mistakes?</div>
-    <div class="options">
-      <button class="opt" data-why="Not quite. Equal overall accuracy can hide very different mistakes. That is Part 1 of the lecture, and you are about to see the numbers.">Yes. Similar accuracy means equal treatment.</button>
-      <button class="opt" data-correct="1" data-why="Yes. Similar accuracy, very different experience: the lesson of the hand example in Part 2.">No. The mistakes can fall differently on the two groups.</button>
+    <div class="q" id="q-c2-1">The program was right about equally often for both groups (about 64% of Black defendants and 67% of white defendants). Does that mean the mistakes it made were the same kind for both groups?</div>
+    <div class="options" role="group" aria-labelledby="q-c2-1">
+      <button type="button" class="opt" data-why="Being right equally often overall can hide very different mistakes. You are about to see the numbers.">Yes. Similar accuracy means the same treatment.</button>
+      <button type="button" class="opt" data-correct="1" data-why="Similar accuracy, very different experience. The hand example in Part 2 of the lecture showed the same idea.">No. The mistakes can fall differently on each group.</button>
     </div>
-    <div class="feedback"></div>
+    <div class="feedback" role="status" aria-live="polite"></div>
   </div>
 
-  <h3>Step 2 · Compute the error rates by hand</h3>
-  <p>Counts of defendants (<span class="tag real">REAL</span>). "Flagged" means the score was medium or high.</p>
+  <h3>Step 2. Count the mistakes</h3>
+  <p><span class="tag real">REAL</span> How many people fell into each box? Each person is either <strong>flagged</strong> or <strong>not flagged</strong>, and was either <strong>arrested again</strong> or <strong>not arrested again</strong>.</p>
+  <div class="scroll">
   <table class="data">
-    <tr><th></th><th>Did not reoffend,<br>not flagged (TN)</th><th>Did not reoffend,<br>flagged (FP)</th><th>Reoffended,<br>not flagged (FN)</th><th>Reoffended,<br>flagged (TP)</th></tr>
-    <tr><td>Black defendants</td><td>990</td><td>805</td><td>532</td><td>1,369</td></tr>
-    <tr><td>White defendants</td><td>1,139</td><td>349</td><td>461</td><td>505</td></tr>
+    <caption>Number of people in each box, by group</caption>
+    <tr><th scope="col">Group</th><th scope="col">Not arrested again,<br>not flagged<br>(correct)</th><th scope="col">Not arrested again,<br>but flagged<br>(wrongly flagged)</th><th scope="col">Arrested again,<br>but not flagged<br>(wrongly missed)</th><th scope="col">Arrested again,<br>and flagged<br>(correct)</th></tr>
+    <tr><th scope="row">Black defendants</th><td>990</td><td>805</td><td>532</td><td>1,369</td></tr>
+    <tr><th scope="row">White defendants</th><td>1,139</td><td>349</td><td>461</td><td>505</td></tr>
   </table>
-  <div class="slider-row"><strong>False positive rate</strong> = FP ÷ (FP + TN): of people who did <em>not</em> reoffend, the share wrongly flagged.</div>
-  <div class="slider-row">Black defendants: <input type="text" data-ans="44.9" data-tol="1" aria-label="Black FPR percent"> % &nbsp;&nbsp; White defendants: <input type="text" data-ans="23.5" data-tol="1" aria-label="White FPR percent"> % <button class="btn-pick btn-small chk-all" data-scope="c2-fpr">Check</button> <span class="fb" id="c2-fpr-fb"></span></div>
-  <div class="small-note">Tip: Black FP + TN = 805 + 990. White FP + TN = 349 + 1,139. Answers within one percentage point count.</div>
-  <button class="btn-pick btn-small" data-reveal="c2-all">Show me all the rates</button>
+  </div>
+  <p class="small-note">In the lecture's terms the four boxes are TN, FP, FN, and TP.</p>
+
+  <p><strong>Your task: how often was a person who was <em>not</em> arrested again wrongly flagged?</strong> (In the lecture this is the false positive rate.)</p>
+  <ol>
+    <li>Add the two "not arrested again" boxes. That is everyone who was not arrested again.</li>
+    <li>Divide the "wrongly flagged" box by that total, then write it as a percent.</li>
+  </ol>
+  <div class="row"><label for="c2-a">Black defendants wrongly flagged:</label> <input type="text" id="c2-a" inputmode="decimal" data-ans="44.9" data-tol="1"> %
+    <label for="c2-b">White defendants wrongly flagged:</label> <input type="text" id="c2-b" inputmode="decimal" data-ans="23.5" data-tol="1"> %</div>
+  <div class="row"><button type="button" class="btn-small chk-all" data-scope="c2-fpr">Check</button>
+    <button type="button" class="btn-quiet" id="c2-steps">Show me the steps</button>
+    <button type="button" class="btn-quiet show-ans" data-scope="c2-fpr">Show the answers</button>
+    <span class="fb" id="c2-fpr-fb" role="status"></span></div>
+  <div id="c2-steps-box" class="callout hidden"><strong>Steps.</strong> Black defendants: 990 + 805 = 1,795 people were not arrested again. 805 ÷ 1,795 = 0.449, about <strong>45%</strong>. White defendants: 1,139 + 349 = 1,488. 349 ÷ 1,488 = 0.235, about <strong>23.5%</strong>. Answers within one percentage point count as correct.</div>
+
   <div id="c2-all" class="hidden">
-    <h3>Step 3 · The same score, through different lenses</h3>
+    <h3>Step 3. The same program, seen two ways</h3>
     <div id="c2-bars"></div>
-    <table class="data" id="c2-lens"></table>
-    <div class="callout"><strong>What the numbers say.</strong> Among people who did <em>not</em> reoffend, Black defendants were flagged almost twice as often (about 45% vs 23%). Among people who <em>did</em> reoffend, white defendants were missed almost twice as often (about 48% vs 28%). Yet among those flagged, the share who really reoffended was similar (63% vs 59%), and overall accuracy was in the same range (64% vs 67%). This is the argument the vendor made. <strong>Both facts are true at once.</strong></div>
-    <div class="callout warm"><strong>Base rates again.</strong> In this sample about 51% of Black defendants and 39% of white defendants were rearrested within two years. In Part 2 you saw that when base rates differ, a model that is not perfect generally cannot make precision <em>and</em> error rates equal across groups (Chouldechova 2017; Kleinberg et al. 2016 proved related results). So "is it fair?" depends on <strong>which criterion</strong>: equal flag rates (demographic parity), equal error rates (equal opportunity / equalized odds), or equally meaningful scores (similar precision). The vendor's defenders and ProPublica pointed at different criteria. Choosing among them is a human, legal, and moral decision, not a computation.</div>
+    <div class="scroll"><table class="data" id="c2-lens"></table></div>
+    <div class="callout"><strong>What the numbers say, in plain words.</strong>
+      <ul>
+        <li>Of the people who were <em>not</em> arrested again, Black defendants were wrongly flagged almost <strong>twice as often</strong> (about 45% vs 23.5%).</li>
+        <li>Of the people who <em>were</em> arrested again, white defendants were wrongly missed almost twice as often (about 48% vs 28%).</li>
+        <li>But when the program <em>did</em> flag someone, it was right about equally often for both groups: about 63% of flagged Black defendants and 59% of flagged white defendants were arrested again.</li>
+      </ul></div>
 
     <div class="quiz" data-id="c2-q2">
-      <div class="q">The label "recidivism" here means <em>a new arrest within two years</em>. Which bias from Part 1 should you ask about?</div>
-      <div class="options">
-        <button class="opt" data-why="Not the best fit. Think about what an arrest actually measures.">Representation bias: too few defendants.</button>
-        <button class="opt" data-correct="1" data-why="Yes. An arrest is a stand-in for committing a crime, and who gets arrested depends on policing as well as behavior. We cannot tell from this data how much, which is exactly why you must ask what your label really measures.">Measurement bias: the label is a stand-in for what we care about.</button>
-        <button class="opt" data-why="Not here. The tool was used for pretrial decisions as intended; the question is about the label.">Deployment bias: it was used in the wrong place.</button>
+      <div class="q" id="q-c2-2">The company that makes COMPAS pointed to the third bullet: "when we flag someone, we are right about equally often for both groups." ProPublica pointed to the first bullet: "among people who were not arrested again, Black defendants were wrongly flagged almost twice as often." Which statement is true?</div>
+      <div class="options" role="group" aria-labelledby="q-c2-2">
+        <button type="button" class="opt" data-why="That statement is true, but the other one is true as well.">Only the company's statement.</button>
+        <button type="button" class="opt" data-why="That statement is true, but the other one is true as well.">Only ProPublica's statement.</button>
+        <button type="button" class="opt" data-correct="1" data-why="Both are true. They look at different questions: 'when it flags someone, is it right?' versus 'who gets wrongly flagged?'. This is why fairness needs a choice about <em>which</em> question matters most.">Both are true. They answer different questions.</button>
       </div>
-      <div class="feedback"></div>
+      <div class="feedback" role="status" aria-live="polite"></div>
     </div>
+
+    <div class="callout warm"><strong>Why not fix both?</strong> In this data, about 51% of Black defendants and 39% of white defendants were arrested again within two years (the groups have different <strong>base rates</strong>). When two groups differ like this, a score that is not perfect cannot make <em>both</em> questions come out equal at once. Researchers proved this in 2016 and 2017 (see Sources). So it is not only a math problem. People have to decide <strong>which kind of mistake matters most</strong>, for whom, and in which setting. That is the lesson of Part 2 of the lecture: no single fairness check fits every case.</div>
+
+    <div class="quiz" data-id="c2-q3">
+      <div class="q" id="q-c2-3">In this study, "arrested again" stands in for "committed a new crime". Why might that be a problem?</div>
+      <div class="options" role="group" aria-labelledby="q-c2-3">
+        <button type="button" class="opt" data-correct="1" data-why="This is <strong>measurement bias</strong>: what we recorded (arrests) is only a stand-in for what we care about (crimes). Arrests depend on policing as well as on behavior, and we cannot tell from this data how much. Always ask what your label really measures.">Arrests depend partly on how much policing there is in an area, not only on what people do.</button>
+        <button type="button" class="opt" data-why="Arrests and crimes are not the same. Many crimes never lead to an arrest, and arrests can happen for other reasons.">There is no problem. An arrest is the same as a crime.</button>
+        <button type="button" class="opt" data-why="Computers can read arrest records. The concern is what the records measure.">Computers cannot read arrest records.</button>
+      </div>
+      <div class="feedback" role="status" aria-live="polite"></div>
+    </div>
+    <details>
+      <summary>Plain words and lecture words</summary>
+      <dl>
+        <dt>Flagged</dt><dd>Rated medium or high risk. The lecture calls this the model's "flag".</dd>
+        <dt>Wrongly flagged rate</dt><dd>False positive rate (FPR): of people who did not have the outcome, the share flagged.</dd>
+        <dt>Wrongly missed rate</dt><dd>False negative rate: of people who had the outcome, the share not flagged. It equals 1 minus the true positive rate (TPR).</dd>
+        <dt>Right when it flags</dt><dd>Precision: of the people flagged, the share who really had the outcome.</dd>
+        <dt>Base rate</dt><dd>How often the outcome happens in a group.</dd>
+      </dl>
+    </details>
   </div>
 </section>
 
 <!-- ===================== CASE 3: HEALTH ===================== -->
-<section class="panel" id="s-c3" data-label="Case 3: Health care">
-  <h2>Case 3 · The health algorithm that used cost as a stand-in for need</h2>
-  <p class="lede"><span class="tag real">REAL</span> A commercial risk algorithm used to manage the health of populations (Obermeyer, Powers, Vogeli and Mullainathan, <em>Science</em>, 2019).</p>
-  <div class="story"><strong>What happened.</strong>
+<section class="panel" id="s-c3" data-label="Case 3: Health care" aria-labelledby="h-c3">
+  <h2 id="h-c3" tabindex="-1">Case 3: A health program that used cost as a stand-in for need</h2>
+  <p class="lede"><span class="tag real">REAL</span> A widely used health risk program (Obermeyer, Powers, Vogeli and Mullainathan, <em>Science</em>, 2019).</p>
+  <div class="story"><strong>What happened</strong>
     <ul>
-      <li>Health systems use algorithms to flag patients with complex health needs for extra help. The study examined a widely used one, typical of the industry's approach and affecting millions of patients.</li>
-      <li>The researchers found that at a given risk score, Black patients were considerably sicker than White patients, as shown by signs of uncontrolled illness.</li>
-      <li><strong>The cause:</strong> the algorithm predicted <em>health care costs</em>, not illness. Because of unequal access to care, less money is spent on Black patients than on White patients with the same needs.</li>
-      <li>The authors estimated that fixing the disparity would raise the share of Black patients receiving additional help from <strong>17.7% to 46.5%</strong>.</li>
+      <li>Hospitals use computer programs to decide which patients with serious health problems get extra help, such as a nurse who checks in regularly. Researchers studied one of these programs. It was typical of the industry and affected millions of patients.</li>
+      <li>They found that Black patients with the <em>same risk score</em> as white patients were considerably <strong>sicker</strong>.</li>
+      <li><strong>The cause:</strong> the program predicted how much a patient would <em>cost</em> the health system, not how <em>sick</em> they were. Less money is spent on Black patients with the same health needs, partly because of unequal access to care. So the program read "spends less" as "is healthier".</li>
+      <li>The researchers estimated that fixing the problem would raise the share of Black patients who get extra help from <strong>17.7% to 46.5%</strong>.</li>
     </ul>
   </div>
-  <div class="stakes"><strong>What was at stake.</strong> Extra nursing attention and care coordination for people with serious chronic illness. The model was good at what it was asked to predict. It was asked to predict the wrong thing.</div>
+  <div class="stakes"><strong>What was at stake.</strong> Extra nursing attention for people with serious long-term illness. The program was good at predicting what it was asked to predict. It was asked to predict the wrong thing.</div>
 
-  <h3>Step 1 · Predict</h3>
+  <h3>Step 1. Predict</h3>
   <div class="quiz" data-id="c3-q1">
-    <div class="q">Two groups are equally sick. Group B has less access to care, so it spends 20% less for the same illness. The hospital flags the patients with the highest predicted <em>cost</em> for extra help. Who gets flagged more?</div>
-    <div class="options">
-      <button class="opt" data-correct="1" data-why="Yes. Lower spending makes Group B look healthier to a model that predicts cost. Try it below.">Group A, the group with higher spending.</button>
-      <button class="opt" data-why="Not quite. Equal illness does not mean equal cost when access differs.">Both equally, since they are equally sick.</button>
-      <button class="opt" data-why="Not quite. Lower spending would make Group B look <em>less</em> sick to a cost-based model.">Group B.</button>
+    <div class="q" id="q-c3-1">Two groups are equally sick. Group B has less access to care, so it spends 20% less for the same illness. The hospital gives extra help to the patients with the highest predicted <em>cost</em>. Who gets picked more often?</div>
+    <div class="options" role="group" aria-labelledby="q-c3-1">
+      <button type="button" class="opt" data-correct="1" data-why="Lower spending makes Group B look healthier to a program that predicts cost. Try it below.">Group A, the group that spends more.</button>
+      <button type="button" class="opt" data-why="Equal illness does not mean equal cost when access is different.">Both equally, since they are equally sick.</button>
+      <button type="button" class="opt" data-why="Lower spending would make Group B look <em>less</em> sick to a program that predicts cost.">Group B.</button>
     </div>
-    <div class="feedback"></div>
+    <div class="feedback" role="status" aria-live="polite"></div>
   </div>
 
-  <h3>Step 2 · Play with the mechanism</h3>
-  <p><span class="tag toy">TOY</span> 20 patients in each group, with exactly the same range of illness. The hospital can give extra help to the top 8 of 40 patients. Each circle is a patient, ordered from least sick (left) to sickest (right). <span style="color:#d64545;font-weight:700">Red outline</span> = one of the 4 sickest patients in that group. <span style="color:#2b6cb0;font-weight:700">Blue fill</span> = flagged for extra help.</p>
-  <div class="toggle" id="c3-label">
-    <button data-label="cost" class="on">Rank by predicted COST</button>
-    <button data-label="illness">Rank by ILLNESS</button>
+  <h3>Step 2. Try it yourself</h3>
+  <p><span class="tag made">MADE-UP</span> There are 20 patients in each group, and both groups have exactly the same range of illness. The hospital can give extra help to 8 of the 40 patients. Each circle is one patient, from least sick (left) to sickest (right). A <strong>thick red outline</strong> means the patient is one of the 4 sickest in their group. A <strong>blue fill</strong> means the patient gets extra help. The table below shows the same facts in numbers.</p>
+  <div class="toggle" id="c3-label" role="group" aria-label="What the hospital ranks patients by">
+    <button type="button" data-label="cost" aria-pressed="true">Rank by predicted COST</button>
+    <button type="button" data-label="illness" aria-pressed="false">Rank by ILLNESS</button>
   </div>
-  <div class="slider-row">Group B spends <strong id="c3-pct">20%</strong> less than Group A for the same illness:
-    <input type="range" id="c3-access" min="0" max="50" step="5" value="20"></div>
-  <div><strong>Group A</strong><div class="dots" id="c3-a"></div></div>
-  <div><strong>Group B</strong><div class="dots" id="c3-b"></div></div>
-  <table class="data" id="c3-table"></table>
-  <div class="callout"><strong>Equal opportunity, in a hospital.</strong> The row "sickest 4 who get flagged" is the TPR idea from Part 2: of the patients who truly need help, how many does the model catch? A model can predict its label very accurately and still miss a group's sickest patients if the label is the wrong one. (A real fix needs the real label to be about health, which the study's authors worked on with the vendor.)</div>
+  <div class="row"><label for="c3-access">Group B spends <strong id="c3-pct">20%</strong> less than Group A for the same illness:</label>
+    <input type="range" id="c3-access" min="0" max="50" step="5" value="20" aria-valuetext="20 percent less"></div>
+  <div><strong>Group A</strong><div class="dots" id="c3-a" role="img" aria-label=""></div></div>
+  <div><strong>Group B</strong><div class="dots" id="c3-b" role="img" aria-label=""></div></div>
+  <div class="scroll"><table class="data" id="c3-table"></table></div>
+  <div class="callout"><strong>Link to the lecture.</strong> The row "Sickest 4 who get extra help" is the same idea as the true positive rate: of the patients who really need help, how many does the model catch? A model can be very good at predicting its label and still miss one group's sickest patients, if the label is the wrong one.</div>
   <div class="quiz" data-id="c3-q2">
-    <div class="q">Which bias from Part 1 best names this problem?</div>
-    <div class="options">
-      <button class="opt" data-correct="1" data-why="Yes. Cost is a convenient stand-in (a proxy) for health need, and it is measured through a system with unequal access. Both proxy and measurement bias apply. The authors' own summary: convenient, seemingly effective proxies for ground truth can be an important source of algorithmic bias.">Proxy / measurement bias: the label stands in for what we really care about.</button>
-      <button class="opt" data-why="Not here. The study is about the choice of target, not who was sampled.">Representation bias: too few Black patients in the data.</button>
+    <div class="q" id="q-c3-2">Which bias from Part 1 of the lecture best names this problem?</div>
+    <div class="options" role="group" aria-labelledby="q-c3-2">
+      <button type="button" class="opt" data-correct="1" data-why="Cost was a convenient stand-in (a proxy) for health need, and it was recorded through a system with unequal access. The authors' own summary: convenient, seemingly effective stand-ins for the true goal can be an important source of algorithmic bias.">Measurement bias (and a proxy): the label stands in for what we really care about.</button>
+      <button type="button" class="opt" data-why="The study is about the choice of what to predict, not about who was in the data.">Representation bias: too few Black patients in the data.</button>
     </div>
-    <div class="feedback"></div>
+    <div class="feedback" role="status" aria-live="polite"></div>
   </div>
 </section>
 
-<!-- ===================== CASE 4: GENDER SHADES ===================== -->
-<section class="panel" id="s-c4" data-label="Case 4: Face analysis">
-  <h2>Case 4 · High accuracy that hid who was left out</h2>
-  <p class="lede"><span class="tag real">REAL</span> Commercial gender-classification systems (Buolamwini and Gebru, <em>Gender Shades</em>, 2018).</p>
-  <div class="story"><strong>What the researchers found.</strong>
+<!-- ===================== CASE 4: FACES ===================== -->
+<section class="panel" id="s-c4" data-label="Case 4: Face analysis" aria-labelledby="h-c4">
+  <h2 id="h-c4" tabindex="-1">Case 4: High accuracy that hid who was left out</h2>
+  <p class="lede"><span class="tag real">REAL</span> Commercial programs that guess a person's gender from a face photo (Buolamwini and Gebru, <em>Gender Shades</em>, 2018).</p>
+  <div class="story"><strong>What the researchers found</strong>
     <ul>
-      <li>Two popular face-analysis benchmarks were overwhelmingly composed of lighter-skinned subjects: <strong>79.6%</strong> and <strong>86.2%</strong>.</li>
-      <li>The researchers built a new test set balanced by gender and skin type and evaluated 3 commercial gender-classification systems.</li>
-      <li>Darker-skinned females were the most misclassified group, with error rates of up to <strong>34.7%</strong>. The maximum error rate for lighter-skinned males was <strong>0.8%</strong>.</li>
+      <li>Two popular collections of test photos were mostly of lighter-skinned people: <strong>79.6%</strong> and <strong>86.2%</strong>.</li>
+      <li>The researchers built a new test set that was balanced by gender and skin tone, and tested three commercial programs.</li>
+      <li>Darker-skinned women were misjudged the most, with error rates up to <strong>34.7%</strong>. For lighter-skinned men the highest error rate was <strong>0.8%</strong>.</li>
     </ul>
   </div>
-  <div class="stakes"><strong>What was at stake.</strong> Face analysis is used to unlock phones, verify identity, and sort images. A system that works nearly perfectly for one group and fails a third of the time for another does not fail evenly. Who is in the test set decides who finds out.</div>
+  <div class="stakes"><strong>What was at stake.</strong> Face analysis is used to unlock phones, check identity, and sort photos. A program that works almost perfectly for one group and fails about a third of the time for another does not fail evenly. Who is in the test decides who finds out.</div>
 
-  <h3>Step 1 · Predict</h3>
+  <h3>Step 1. Predict</h3>
   <div class="quiz" data-id="c4-q1">
-    <div class="q">A company tests its system on a benchmark that is mostly lighter-skinned and reports "97% accurate". What should you ask first?</div>
-    <div class="options">
-      <button class="opt" data-why="Fair, but speed is not the issue here.">How fast is it?</button>
-      <button class="opt" data-correct="1" data-why="Yes. Overall accuracy is an average over whoever is in the test set. If a group is a tiny share of the test set, its failures barely move the average. Part 1 of the lecture, in one question.">Who is in the test set, and what is the accuracy for each group?</button>
-      <button class="opt" data-why="Not the first question. The key issue is that a single number can hide group differences.">Which programming language was used?</button>
+    <div class="q" id="q-c4-1">A company tests its program on photos that are mostly of lighter-skinned people and reports "97% accurate". What should you ask first?</div>
+    <div class="options" role="group" aria-labelledby="q-c4-1">
+      <button type="button" class="opt" data-why="Speed is fine to ask about, but it is not the issue here.">How fast is it?</button>
+      <button type="button" class="opt" data-correct="1" data-why="An overall accuracy is an average over whoever is in the test. If a group is a tiny share of the test, its failures barely change the average. This is Part 1 of the lecture in one question.">Who is in the test, and how accurate is it for each group?</button>
+      <button type="button" class="opt" data-why="That does not tell you whether the program works for everyone.">Which programming language was used?</button>
     </div>
-    <div class="feedback"></div>
+    <div class="feedback" role="status" aria-live="polite"></div>
   </div>
 
-  <h3>Step 2 · Watch the average hide the failure</h3>
-  <p><span class="tag toy">TOY</span> Take the paper's two reported extremes as an example: darker-skinned women misclassified <strong>34.7%</strong> of the time, lighter-skinned men <strong>0.8%</strong>. (These are the paper's <em>maximum</em> error rates across three systems; a single real system differs. To keep the arithmetic simple, imagine only these two groups.) A test set has 1,000 images. Slide how many show darker-skinned women.</p>
-  <div class="slider-row">Darker-skinned women in the 1,000 test images: <strong id="c4-n">50</strong>
-    <input type="range" id="c4-slider" min="0" max="5" step="1" value="2"></div>
-  <div id="c4-out"></div>
-  <div class="callout"><strong>Two lessons from one slider.</strong> (1) The overall accuracy looks excellent when the group is a small slice of the test set, and drops sharply when the test set is balanced. (2) When the group is small, even its <em>own</em> error estimate is shaky: the 95% range (the plausible range from appendix B of the lecture) becomes very wide. Small groups need warnings, and more data.</div>
+  <h3>Step 2. See an average hide a failure</h3>
+  <p><span class="tag made">MADE-UP</span> Use the paper's two extreme error rates as an example: darker-skinned women misjudged <strong>34.7%</strong> of the time, lighter-skinned men <strong>0.8%</strong>. (These are the highest rates across three programs; a single real program is different. To keep it simple, imagine only these two groups.) A test set has 1,000 photos. Use the slider to change how many show darker-skinned women.</p>
+  <div class="row"><label for="c4-slider">Darker-skinned women among the 1,000 photos: <strong id="c4-n">50</strong></label>
+    <input type="range" id="c4-slider" min="0" max="5" step="1" value="2" aria-valuetext="50 photos"></div>
+  <div id="c4-out" aria-live="polite"></div>
+  <div class="callout"><strong>Two lessons from one slider.</strong> (1) The overall accuracy looks excellent when the group is a small slice of the test and drops sharply when the test is balanced. (2) When the group is small, even our <em>estimate</em> of its error rate is shaky: the "likely range" (the range the true error rate probably falls in) gets very wide. Small groups need warnings, and more data.</div>
   <div class="quiz" data-id="c4-q2">
-    <div class="q">Which pair of biases from Part 1 does this case illustrate?</div>
-    <div class="options">
-      <button class="opt" data-correct="1" data-why="Yes. Representation bias (the benchmarks were mostly lighter-skinned) and evaluation bias (a single overall number was used to judge the system).">Representation bias and evaluation bias.</button>
-      <button class="opt" data-why="Not quite. Nothing here is about a stand-in label or a feature.">Proxy bias and deployment bias.</button>
+    <div class="q" id="q-c4-2">Which pair of biases from Part 1 of the lecture does this case show?</div>
+    <div class="options" role="group" aria-labelledby="q-c4-2">
+      <button type="button" class="opt" data-correct="1" data-why="<strong>Representation bias</strong> (the test photos were mostly lighter-skinned) and <strong>evaluation bias</strong> (one overall number was used to judge the program).">Representation bias and evaluation bias.</button>
+      <button type="button" class="opt" data-why="Nothing here is about a stand-in label or about using a program for a different job.">Proxy bias and deployment bias.</button>
     </div>
-    <div class="feedback"></div>
+    <div class="feedback" role="status" aria-live="polite"></div>
   </div>
-</section>
-
-<!-- ===================== CASE 5: NYC LAW ===================== -->
-<section class="panel" id="s-c5" data-label="Case 5: NYC's law">
-  <h2>Case 5 · Your city's response: Local Law 144</h2>
-  <p class="lede"><span class="tag real">REAL</span> New York City's law on automated employment decision tools.</p>
-  <div class="story"><strong>What the law requires.</strong>
-    <ul>
-      <li>Under Local Law 144 of 2021, employers and employment agencies in NYC may not use an automated employment decision tool unless it has had a <strong>bias audit</strong> within the past year, a summary of the results is public, and candidates are notified. The city's Department of Consumer and Worker Protection (DCWP) began enforcing it on July 5, 2023.</li>
-      <li>The audit reports <strong>selection rates and impact ratios</strong> for categories such as sex and race/ethnicity. The impact ratio is the same idea as the disparate impact ratio from this lecture.</li>
-      <li>The law requires the audit and its publication. It does not itself set a pass or fail line.</li>
-      <li>In December 2025 the New York State Comptroller reviewed DCWP's enforcement from July 2023 to June 2025. The audit found DCWP's complaint process ineffective and noted DCWP had received only two complaints in that period. DCWP's own review of 32 companies found a single issue; the Comptroller's reviewers found at least 17 instances of potential non-compliance among the same companies.</li>
-    </ul>
-  </div>
-
-  <h3>Step 1 · Be the auditor</h3>
-  <p><span class="tag toy">TOY</span> A made-up hiring tool. For each group, the impact ratio is its selection rate divided by the <em>highest</em> selection rate in the same category.</p>
-  <table class="data" id="c5-table">
-    <tr><th>Category</th><th>Applicants</th><th>Selected</th><th>Selection rate</th><th>Impact ratio</th></tr>
-    <tr><td>Sex: Male</td><td>400</td><td>120</td><td>30.0%</td><td class="r"><input type="text" data-ans="1.00" data-tol="0.02" aria-label="Male impact ratio"></td></tr>
-    <tr><td>Sex: Female</td><td>380</td><td>76</td><td>20.0%</td><td class="r"><input type="text" data-ans="0.67" data-tol="0.02" aria-label="Female impact ratio"></td></tr>
-    <tr><td>Race/ethnicity: White</td><td>300</td><td>90</td><td>30.0%</td><td class="r"><input type="text" data-ans="0.84" data-tol="0.02" aria-label="White impact ratio"></td></tr>
-    <tr><td>Race/ethnicity: Black</td><td>200</td><td>36</td><td>18.0%</td><td class="r"><input type="text" data-ans="0.51" data-tol="0.02" aria-label="Black impact ratio"></td></tr>
-    <tr><td>Race/ethnicity: Hispanic</td><td>190</td><td>38</td><td>20.0%</td><td class="r"><input type="text" data-ans="0.56" data-tol="0.02" aria-label="Hispanic impact ratio"></td></tr>
-    <tr><td>Race/ethnicity: Asian</td><td>90</td><td>32</td><td>35.6%</td><td class="r"><input type="text" data-ans="1.00" data-tol="0.02" aria-label="Asian impact ratio"></td></tr>
-  </table>
-  <button class="btn-pick btn-small chk-all" data-scope="c5-table">Check</button> <span class="fb" id="c5-table-fb"></span>
-  <div class="small-note">Highest selection rates: Male 30.0% within sex, Asian 35.6% (32 ÷ 90) within race/ethnicity. Round to two decimals.</div>
-
-  <div class="callout warm hidden" id="c5-explain"><strong>Which ratios fall below 0.80?</strong> Female (0.67), Black (0.51), and Hispanic (0.56). White (0.84) is above the line. The line is a screening rule of thumb, not a verdict.</div>
-
-  <h3>Step 2 · What a category-by-category audit can miss</h3>
-  <p>Now the intersection. <span class="tag toy">TOY</span> <strong>Black women:</strong> 70 applicants, 7 selected. <strong>White men:</strong> 150 applicants, 55 selected.</p>
-  <div id="c5-inter"></div>
-  <div class="quiz" data-id="c5-q1">
-    <div class="q">Black women have a selection rate of 10%, but only 70 applicants. What should an honest audit report say?</div>
-    <div class="options">
-      <button class="opt" data-why="Not quite. A rate based on 70 people (7 selections) is shaky, as the lecture's sample-size example showed.">"The ratio is exactly 0.27, so the tool is certainly biased against Black women."</button>
-      <button class="opt" data-correct="1" data-why="Yes. Report the rate with the counts and a plausible range. The ratio is far below 0.80, which is a reason to look closer, but with a small group do not over-claim, and do not hide the group by leaving it out either.">"The ratio is about 0.27, a serious warning sign. It rests on only 70 applicants and 7 selections, so the range is wide and needs more data and a closer look."</button>
-      <button class="opt" data-why="Not quite. Leaving a group out because it is small hides exactly the people at risk of being missed.">"The group is small, so we will not report it."</button>
-    </div>
-    <div class="feedback"></div>
-  </div>
-  <div class="callout"><strong>Audits are a start, not a cure.</strong> A law that requires an audit makes the numbers visible. Whether anything changes depends on what is audited, who checks, what counts as passing, and who enforces. Those are the questions from the model card in Part 5 of the lecture, asked about a whole city.</div>
 </section>
 
 <!-- ===================== DEBRIEF ===================== -->
-<section class="panel" id="s-debrief" data-label="Debrief">
-  <h2>Debrief · What do these cases have in common?</h2>
-  <p class="lede">Each case is a different door into the same room. Match each case to the lecture's tools.</p>
+<section class="panel" id="s-debrief" data-label="Wrap-up" aria-labelledby="h-debrief">
+  <h2 id="h-debrief" tabindex="-1">Wrap-up: what do these cases have in common?</h2>
+  <p class="lede">Each case is a different door into the same room. Match each case to the lecture.</p>
+  <div class="scroll">
   <table class="data map" id="debrief-map">
-    <tr><th>Case</th><th>Kinds of bias (Part 1)</th><th>The check that would show it</th><th>Lecture part</th></tr>
-    <tr><td>1 · Hiring tool</td><td>Historical, proxy</td><td>Selection rate and impact ratio by group; look for proxies instead of only deleting columns</td><td>2, 4</td></tr>
-    <tr><td>2 · COMPAS</td><td>Measurement (arrest as label); different base rates</td><td>FPR, FNR, precision by group; the three fairness criteria; base rates</td><td>2</td></tr>
-    <tr><td>3 · Health algorithm</td><td>Proxy / measurement</td><td>Of the sickest patients in each group, how many are flagged (TPR); check what the label really measures</td><td>2, 4</td></tr>
-    <tr><td>4 · Face analysis</td><td>Representation, evaluation</td><td>Per-group error with counts and plausible ranges; who is in the test set</td><td>3 (sample sizes), appendix B</td></tr>
-    <tr><td>5 · NYC Local Law 144</td><td>Governance: making audits required and public</td><td>Impact ratios by category; small-group handling; what a model card should say</td><td>2, 3, 5, appendix A</td></tr>
+    <caption>Cases matched to kinds of bias and lecture checks</caption>
+    <tr><th scope="col">Case</th><th scope="col">What went wrong (kind of bias)</th><th scope="col">A check from the lecture that would show it</th><th scope="col">Lecture part</th></tr>
+    <tr><td>1. Hiring program</td><td>Historical, proxy</td><td>Compare how often each group is shortlisted. Look for stand-in clues, not only deleted columns.</td><td>2 and 4 (the ratio and 80% rule: appendix A)</td></tr>
+    <tr><td>2. Court risk score</td><td>Measurement (arrest as a stand-in); groups have different base rates</td><td>Compare both kinds of mistakes for each group. Ask which kind matters most.</td><td>2</td></tr>
+    <tr><td>3. Health program</td><td>Proxy and measurement</td><td>Of the sickest people in each group, how many are flagged? Ask what the label really measures.</td><td>2 and 4</td></tr>
+    <tr><td>4. Face analysis</td><td>Representation, evaluation</td><td>Check results for each group, with counts. Ask who is in the test.</td><td>3 (likely ranges: appendix B)</td></tr>
   </table>
+  </div>
 
   <h3>Why this is serious</h3>
   <ul>
-    <li><strong>Scale.</strong> One algorithm in one health system affected millions of patients. A screening tool decides about every applicant, every time.</li>
-    <li><strong>Invisibility.</strong> Candidates do not see the score. Patients do not see the rank. Often nobody checks until a journalist or researcher does.</li>
-    <li><strong>No villain required.</strong> Each of these started with a reasonable goal and ordinary choices: learn from past data, predict something measurable, report one accuracy number.</li>
-    <li><strong>"Fixing" is not just deleting a column.</strong> Proxies remain, and fairness criteria can conflict.</li>
+    <li><strong>Scale.</strong> One health program affected millions of patients. A hiring screen scores every applicant, every time.</li>
+    <li><strong>Hidden.</strong> Applicants do not see their score. Patients do not see their rank. Often nobody checks until a reporter or researcher does.</li>
+    <li><strong>No villain needed.</strong> Each case began with a reasonable goal and ordinary choices: learn from past data, predict something easy to measure, report one accuracy number.</li>
+    <li><strong>Deleting a column is not a fix.</strong> Stand-in clues remain, and different fairness checks can disagree.</li>
   </ul>
 
-  <h3>Your five-question alert checklist</h3>
-  <p>Before you trust any model (including your capstone), ask:</p>
+  <h3>Your five-question checklist</h3>
+  <p>Before you trust any model, including your capstone, ask:</p>
   <ol>
     <li><strong>Who is affected,</strong> and who is <em>not in the data</em>?</li>
-    <li><strong>What is the label really measuring?</strong> (Cost, arrest, closed ticket: are they stand-ins?)</li>
-    <li><strong>What does the error look like for each group,</strong> with the counts behind it?</li>
-    <li><strong>Which fairness criterion matters for this decision,</strong> and who decided that?</li>
-    <li><strong>Who can check, challenge, and fix it</strong> once it is deployed?</li>
+    <li><strong>What does the label really measure?</strong> (Cost, an arrest, a closed ticket: are they stand-ins?)</li>
+    <li><strong>What do the mistakes look like for each group,</strong> and how many cases are behind each number?</li>
+    <li><strong>Which kind of mistake matters most</strong> for this decision, and who decided that?</li>
+    <li><strong>Who can check, challenge, and fix it</strong> after it is in use?</li>
   </ol>
   <div class="quiz" data-id="debrief-q">
-    <div class="q">Write-in (with a neighbor, 1 minute): name one decision in your own project or your own life that a model could affect. Which question on the checklist would you ask first? Then choose the statement you most agree with.</div>
-    <div class="options">
-      <button class="opt" data-correct="1" data-why="Right. 'We found no gap in the groups we could check' is a claim you can defend. 'Our model is unbiased' is not, and it hides the groups you could not see.">I can say what I checked, for which groups, and what I could not check.</button>
-      <button class="opt" data-why="Be careful: no project can honestly claim this. You can only report what you checked and what you could not see.">I can claim my model is unbiased if overall accuracy is high.</button>
+    <div class="q" id="q-debrief">With a neighbor (1 minute): name one decision in your capstone or your own life that a model could affect. Which checklist question would you ask first? Then choose the statement you agree with most.</div>
+    <div class="options" role="group" aria-labelledby="q-debrief">
+      <button type="button" class="opt" data-correct="1" data-why="'We found no gap in the groups we could check' is a claim you can defend. 'Our model is unbiased' is not, and it hides the groups you could not see.">I can say what I checked, for which groups, and what I could not check.</button>
+      <button type="button" class="opt" data-why="No project can honestly claim this. High overall accuracy can hide big differences between groups.">I can claim my model is unbiased if its overall accuracy is high.</button>
     </div>
-    <div class="feedback"></div>
+    <div class="feedback" role="status" aria-live="polite"></div>
   </div>
 </section>
 
 <!-- ===================== SOURCES ===================== -->
-<section class="panel" id="s-sources" data-label="Sources">
-  <h2>Sources</h2>
-  <p class="lede">All <span class="tag real">REAL</span> facts and numbers above come from these sources. The <span class="tag toy">TOY</span> examples are made up for practice.</p>
+<section class="panel" id="s-sources" data-label="Sources" aria-labelledby="h-sources">
+  <h2 id="h-sources" tabindex="-1">Sources</h2>
+  <p class="lede">All <span class="tag real">REAL</span> facts and numbers come from these sources. The <span class="tag made">MADE-UP</span> examples are ours.</p>
   <ol class="src">
     <li><strong>Case 1.</strong> Dastin, J. (2018, October 10). <em>Amazon scraps secret AI recruiting tool that showed bias against women.</em> Reuters. Wire text republished by Euronews: <a href="https://www.euronews.com/business/2018/10/10/amazon-scraps-secret-ai-recruiting-tool-that-showed-bias-against-women" target="_blank" rel="noopener">euronews.com/business/2018/10/10/amazon-scraps-secret-ai-recruiting-tool-that-showed-bias-against-women</a></li>
-    <li><strong>Case 2.</strong> Larson, J., Mattu, S., Kirchner, L., and Angwin, J. (2016, May 23). <em>How We Analyzed the COMPAS Recidivism Algorithm.</em> ProPublica (data and method; data on GitHub: propublica/compas-analysis): <a href="https://www.propublica.org/article/how-we-analyzed-the-compas-recidivism-algorithm" target="_blank" rel="noopener">propublica.org/article/how-we-analyzed-the-compas-recidivism-algorithm</a></li>
-    <li><strong>Case 2 (group sizes, base rates, and the conflict between criteria).</strong> Chouldechova, A. (2017). <em>Fair prediction with disparate impact: A study of bias in recidivism prediction instruments.</em> <a href="https://arxiv.org/abs/1703.00056" target="_blank" rel="noopener">arxiv.org/abs/1703.00056</a>. Kleinberg, J., Mullainathan, S., and Raghavan, M. (2016). <em>Inherent trade-offs in the fair determination of risk scores.</em></li>
+    <li><strong>Case 1 (the 80% rule).</strong> Uniform Guidelines on Employee Selection Procedures (1978), 29 CFR § 1607.4(D): <a href="https://www.law.cornell.edu/cfr/text/29/1607.4" target="_blank" rel="noopener">law.cornell.edu/cfr/text/29/1607.4</a>. A teaching summary, not legal advice.</li>
+    <li><strong>Case 2.</strong> Larson, J., Mattu, S., Kirchner, L., and Angwin, J. (2016, May 23). <em>How We Analyzed the COMPAS Recidivism Algorithm.</em> ProPublica (method and data on GitHub: propublica/compas-analysis): <a href="https://www.propublica.org/article/how-we-analyzed-the-compas-recidivism-algorithm" target="_blank" rel="noopener">propublica.org/article/how-we-analyzed-the-compas-recidivism-algorithm</a></li>
+    <li><strong>Case 2 (group sizes, base rates, and why the fairness checks conflict).</strong> Chouldechova, A. (2017). <em>Fair prediction with disparate impact: A study of bias in recidivism prediction instruments.</em> <a href="https://arxiv.org/abs/1703.00056" target="_blank" rel="noopener">arxiv.org/abs/1703.00056</a>. Also Kleinberg, J., Mullainathan, S., and Raghavan, M. (2016). <em>Inherent trade-offs in the fair determination of risk scores.</em></li>
     <li><strong>Case 3.</strong> Obermeyer, Z., Powers, B., Vogeli, C., and Mullainathan, S. (2019). Dissecting racial bias in an algorithm used to manage the health of populations. <em>Science</em>, 366(6464), 447-453: <a href="https://pubmed.ncbi.nlm.nih.gov/31649194/" target="_blank" rel="noopener">pubmed.ncbi.nlm.nih.gov/31649194</a></li>
     <li><strong>Case 4.</strong> Buolamwini, J. and Gebru, T. (2018). Gender Shades: Intersectional accuracy disparities in commercial gender classification. <em>Proceedings of Machine Learning Research</em>, 81, 77-91: <a href="https://proceedings.mlr.press/v81/buolamwini18a.html" target="_blank" rel="noopener">proceedings.mlr.press/v81/buolamwini18a.html</a></li>
-    <li><strong>The 80% (four-fifths) rule.</strong> Uniform Guidelines on Employee Selection Procedures (1978), 29 CFR § 1607.4(D): <a href="https://www.law.cornell.edu/cfr/text/29/1607.4" target="_blank" rel="noopener">law.cornell.edu/cfr/text/29/1607.4</a> (this is a summary for teaching, not legal advice)</li>
-    <li><strong>Case 5.</strong> NYC Department of Consumer and Worker Protection, <em>Automated Employment Decision Tools (AEDT)</em>: <a href="https://www.nyc.gov/site/dca/about/automated-employment-decision-tools.page" target="_blank" rel="noopener">nyc.gov/site/dca/about/automated-employment-decision-tools.page</a>. Office of the New York State Comptroller (December 2, 2025), <em>Enforcement of Local Law 144 – Automated Employment Decision Tools</em>: <a href="https://www.osc.ny.gov/state-agencies/audits/2025/12/02/enforcement-local-law-144-automated-employment-decision-tools" target="_blank" rel="noopener">osc.ny.gov/state-agencies/audits/2025/12/02/enforcement-local-law-144-automated-employment-decision-tools</a></li>
   </ol>
-  <div class="callout warm"><strong>A note on accuracy.</strong> News accounts and studies can be updated or disputed. COMPAS in particular has been argued over by researchers, the vendor, and ProPublica; we use ProPublica's published counts and explain why the arguments differ. If you cite these cases in your own work, read the original sources.</div>
+  <div class="callout warm"><strong>A note on accuracy.</strong> News reports and studies can be updated or disputed. COMPAS in particular has been argued over by researchers, the company, and ProPublica. We use ProPublica's published data and explain why the arguments differ. If you cite these cases in your own work, read the original sources.</div>
 </section>
 
-</div>
+</main>
 
 <div class="navrow">
-  <button class="btn-nav back" id="btnBack">← Back</button>
-  <button class="btn-nav" id="btnNext">Next →</button>
+  <button type="button" class="btn-nav back" id="btnBack">Back</button>
+  <button type="button" class="btn-nav" id="btnNext">Next</button>
 </div>
 <footer>CS383 · Lecture 13 · Ethics, Fairness, and Responsible AI · Bias Case Files</footer>
 
@@ -478,11 +534,23 @@
   }
   function pct(x, d) { return (x * 100).toFixed(d === undefined ? 1 : d) + "%"; }
 
+  /* ---------- display options ---------- */
+  function toggleOpt(btnId, apply) {
+    var b = document.getElementById(btnId);
+    b.addEventListener("click", function () {
+      var on = b.getAttribute("aria-pressed") !== "true";
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+      apply(on);
+    });
+  }
+  toggleOpt("optLarge", function (on) { document.documentElement.classList.toggle("lg", on); });
+  toggleOpt("optContrast", function (on) { document.body.classList.toggle("hc", on); });
+  toggleOpt("optAll", function (on) { document.body.classList.toggle("all", on); renderAll(); });
+
   /* ---------- stage navigation ---------- */
   var ROUTES = {
     quick:    ["intro", "route", "c2", "c3", "debrief", "sources"],
-    standard: ["intro", "route", "c1", "c2", "c3", "c4", "debrief", "sources"],
-    full:     ["intro", "route", "c1", "c2", "c3", "c4", "c5", "debrief", "sources"]
+    standard: ["intro", "route", "c1", "c2", "c3", "c4", "debrief", "sources"]
   };
   var route = "standard", pos = 0;
   var track = document.getElementById("progressTrack");
@@ -492,49 +560,59 @@
   function renderProgress() {
     track.innerHTML = "";
     ROUTES[route].forEach(function (id, i) {
-      var seg = document.createElement("div");
-      seg.className = "progress-seg" + (i < pos ? " done" : "") + (i === pos ? " active" : "");
-      seg.title = panelFor(id).getAttribute("data-label");
+      var li = document.createElement("li");
+      var seg = document.createElement("button");
+      seg.type = "button";
+      seg.className = "progress-seg" + (i < pos ? " done" : "");
+      var name = panelFor(id).getAttribute("data-label");
+      seg.setAttribute("aria-label", "Step " + (i + 1) + " of " + ROUTES[route].length + ": " + name);
+      if (i === pos) seg.setAttribute("aria-current", "step");
+      seg.title = name;
       seg.addEventListener("click", function () { go(i); });
-      track.appendChild(seg);
+      li.appendChild(seg); track.appendChild(li);
     });
   }
-  function go(i) {
+  function renderAll() { renderCompas(); renderToy(); renderGS(); }
+  function go(i, noFocus) {
     var list = ROUTES[route];
     pos = Math.max(0, Math.min(list.length - 1, i));
     document.querySelectorAll(".panel").forEach(function (p) { p.classList.remove("show"); });
     var cur = panelFor(list[pos]);
     cur.classList.add("show");
-    label.textContent = "Step " + (pos + 1) + " of " + list.length + " · " + cur.getAttribute("data-label");
+    label.textContent = "Step " + (pos + 1) + " of " + list.length + ": " + cur.getAttribute("data-label");
     document.getElementById("btnBack").disabled = pos === 0;
     document.getElementById("btnNext").disabled = pos === list.length - 1;
     renderProgress();
-    window.scrollTo({ top: 0, behavior: "auto" });
     if (list[pos] === "c2") renderCompas();
     if (list[pos] === "c3") renderToy();
     if (list[pos] === "c4") renderGS();
-    if (list[pos] === "c5") renderInter();
+    if (!noFocus) {
+      var h = cur.querySelector("h2");
+      if (h && h.focus) { try { h.focus({ preventScroll: true }); } catch (e) { h.focus(); } }
+      try { window.scrollTo({ top: 0, behavior: "auto" }); } catch (e) {}
+    }
   }
   document.getElementById("btnBack").addEventListener("click", function () { go(pos - 1); });
   document.getElementById("btnNext").addEventListener("click", function () { go(pos + 1); });
   document.querySelectorAll(".route").forEach(function (b) {
     b.addEventListener("click", function () {
       route = b.getAttribute("data-route");
-      document.querySelectorAll(".route").forEach(function (x) { x.classList.toggle("on", x === b); });
+      document.querySelectorAll(".route").forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
       renderProgress();
     });
   });
 
-  /* ---------- generic quizzes ---------- */
+  /* ---------- quizzes ---------- */
   document.querySelectorAll(".quiz").forEach(function (q) {
     var fb = q.querySelector(".feedback");
     q.querySelectorAll(".opt").forEach(function (o) {
       o.addEventListener("click", function () {
         var right = o.hasAttribute("data-correct");
-        q.querySelectorAll(".opt").forEach(function (x) { x.classList.remove("correct", "incorrect"); });
+        q.querySelectorAll(".opt").forEach(function (x) { x.classList.remove("correct", "incorrect"); x.removeAttribute("aria-pressed"); });
         o.classList.add(right ? "correct" : "incorrect");
+        o.setAttribute("aria-pressed", "true");
         fb.className = "feedback " + (right ? "right" : "wrong");
-        fb.innerHTML = (right ? "Correct. " : "Not quite. ") + o.getAttribute("data-why");
+        fb.innerHTML = '<span class="mark">' + (right ? "&#10003; Correct." : "&#10007; Not quite.") + "</span> " + o.getAttribute("data-why");
       });
     });
   });
@@ -549,66 +627,78 @@
       var v = parseNum(inp.value), a = parseFloat(inp.getAttribute("data-ans")), t = parseFloat(inp.getAttribute("data-tol"));
       var good = !isNaN(v) && Math.abs(v - a) <= t;
       inp.classList.toggle("ok", good); inp.classList.toggle("no", !good);
+      inp.setAttribute("aria-invalid", good ? "false" : "true");
       if (good) ok++;
     });
     var fb = document.getElementById(fbId);
-    fb.textContent = ok === inputs.length ? "All correct." : ok + " of " + inputs.length + " correct. Check the highlighted boxes.";
-    fb.style.color = ok === inputs.length ? "#1e6b3a" : "#a3302f";
+    fb.textContent = ok === inputs.length ? "✓ All correct." : "✗ " + ok + " of " + inputs.length + " correct. Check the highlighted boxes, or use the steps.";
+    fb.style.color = ok === inputs.length ? "var(--good-text)" : "var(--bad-text)";
     if (ok === inputs.length && afterOk) afterOk();
   }
-  // Case 1 audit (inputs live in two places, so the scope is the whole case panel)
-  document.querySelector('[data-scope="c1-audit"]').addEventListener("click", function () {
-    checkScope("s-c1", "c1-audit-fb", function () { document.getElementById("c1-audit-explain").classList.remove("hidden"); });
+  function showAnswers(scopeId, fbId, afterOk) {
+    var scope = document.getElementById(scopeId) || document.body;
+    scope.querySelectorAll("input[data-ans]").forEach(function (inp) { inp.value = inp.getAttribute("data-ans"); });
+    checkScope(scopeId, fbId, afterOk);
+  }
+  var SCOPES = {
+    "c1-audit": ["s-c1", "c1-audit-fb", function () { document.getElementById("c1-audit-explain").classList.remove("hidden"); }],
+    "c2-fpr":   ["s-c2", "c2-fpr-fb",   function () { document.getElementById("c2-all").classList.remove("hidden"); renderCompas(); }]
+  };
+  document.querySelectorAll(".chk-all").forEach(function (b) {
+    b.addEventListener("click", function () { var s = SCOPES[b.getAttribute("data-scope")]; checkScope(s[0], s[1], s[2]); });
   });
-  document.querySelector('[data-scope="c2-fpr"]').addEventListener("click", function () {
-    checkScope("s-c2", "c2-fpr-fb", function () { document.getElementById("c2-all").classList.remove("hidden"); });
+  document.querySelectorAll(".show-ans").forEach(function (b) {
+    b.addEventListener("click", function () { var s = SCOPES[b.getAttribute("data-scope")]; showAnswers(s[0], s[1], s[2]); });
   });
-  document.querySelector('[data-scope="c5-table"]').addEventListener("click", function () {
-    checkScope("c5-table", "c5-table-fb", function () { document.getElementById("c5-explain").classList.remove("hidden"); });
-  });
-  document.querySelectorAll("[data-reveal]").forEach(function (b) {
-    b.addEventListener("click", function () { document.getElementById(b.getAttribute("data-reveal")).classList.remove("hidden"); });
+  document.getElementById("c2-steps").addEventListener("click", function () {
+    document.getElementById("c2-steps-box").classList.remove("hidden");
   });
 
-  /* ---------- Case 1: proxy chips ---------- */
-  var REPORTED = { college: 1, club: 1, exec: 1, cap: 1 };    // named in the Reuters report
-  var LITTLE_WEIGHT = { python: 1, sql: 1 };                  // Reuters: common skills got little weight
+  /* ---------- Case 1: clue chips ---------- */
+  var REPORTED = { college: 1, club: 1, exec: 1, cap: 1 };
+  var LITTLE = { python: 1, sql: 1 };
   document.querySelectorAll("#s-c1 .chip").forEach(function (c) {
-    c.addEventListener("click", function () { c.classList.toggle("picked"); });
+    c.addEventListener("click", function () {
+      c.setAttribute("aria-pressed", c.getAttribute("aria-pressed") === "true" ? "false" : "true");
+    });
   });
   document.getElementById("c1-reveal").addEventListener("click", function () {
     document.querySelectorAll("#s-c1 .chip").forEach(function (c) {
       var id = c.getAttribute("data-id");
-      c.classList.remove("picked");
-      if (REPORTED[id]) c.classList.add("rep");
-      else if (LITTLE_WEIGHT[id]) c.classList.add("neu");
+      c.classList.remove("rep", "neu");
+      var old = c.querySelector(".badge"); if (old) c.removeChild(old);
+      var text = null;
+      if (REPORTED[id]) { c.classList.add("rep"); text = "named in the report"; }
+      else if (LITTLE[id]) { c.classList.add("neu"); text = "little weight"; }
+      if (text) { var s = document.createElement("span"); s.className = "badge"; s.textContent = "(" + text + ")"; c.appendChild(s); }
     });
     document.getElementById("c1-reveal-box").classList.remove("hidden");
   });
 
-  /* ---------- Case 2: COMPAS display ---------- */
-  function bar(label, v, cls) {
-    return '<div class="bar-row"><div class="lbl">' + label + '</div><div class="bar-track"><div class="bar-fill ' + (cls || "") +
+  /* ---------- Case 2 ---------- */
+  function bar(labelText, v, cls) {
+    return '<div class="bar-row"><div class="lbl">' + labelText + '</div><div class="bar-track" aria-hidden="true"><div class="bar-fill ' + (cls || "") +
            '" style="width:' + (v * 100).toFixed(1) + '%"></div></div><div class="bar-val">' + pct(v) + '</div></div>';
   }
   function renderCompas() {
     var b = rates(COMPAS.black), w = rates(COMPAS.white);
     document.getElementById("c2-bars").innerHTML =
-      "<strong>Wrongly flagged (false positive rate)</strong>" + bar("Black defendants", b.fpr) + bar("White defendants", w.fpr, "b2") +
-      "<strong>Missed (false negative rate)</strong>" + bar("Black defendants", b.fnr) + bar("White defendants", w.fnr, "b2");
+      "<p><strong>Of people NOT arrested again, the share wrongly flagged</strong></p>" + bar("Black defendants", b.fpr) + bar("White defendants", w.fpr, "b2") +
+      "<p><strong>Of people arrested again, the share wrongly missed</strong></p>" + bar("Black defendants", b.fnr) + bar("White defendants", w.fnr, "b2");
     var ratio = Math.min(b.sel, w.sel) / Math.max(b.sel, w.sel);
     document.getElementById("c2-lens").innerHTML =
-      "<tr><th>Lens (lecture Part 2)</th><th>Black</th><th>White</th><th>Reading</th></tr>" +
-      "<tr><td>People in this table</td><td>" + b.n.toLocaleString("en-US") + "</td><td>" + w.n.toLocaleString("en-US") + "</td><td>counts behind each rate</td></tr>" +
-      "<tr><td>Base rate (rearrested in 2 years)</td><td>" + pct(b.base) + "</td><td>" + pct(w.base) + "</td><td>groups differ</td></tr>" +
-      "<tr><td>Flag rate (demographic parity)</td><td>" + pct(b.sel) + "</td><td>" + pct(w.sel) + "</td><td>ratio " + ratio.toFixed(2) + " (below 0.80)</td></tr>" +
-      "<tr><td>TPR: reoffenders correctly flagged</td><td>" + pct(b.tpr) + "</td><td>" + pct(w.tpr) + "</td><td>equal opportunity: not equal</td></tr>" +
-      "<tr><td>FPR: non-reoffenders wrongly flagged</td><td class='hl'>" + pct(b.fpr) + "</td><td class='hl'>" + pct(w.fpr) + "</td><td>equalized odds: not equal</td></tr>" +
-      "<tr><td>Precision: flagged who reoffended</td><td>" + pct(b.ppv) + "</td><td>" + pct(w.ppv) + "</td><td>about equal</td></tr>" +
-      "<tr><td>Accuracy</td><td>" + pct(b.acc) + "</td><td>" + pct(w.acc) + "</td><td>about equal</td></tr>";
+      "<caption>The same results, three ways</caption>" +
+      '<tr><th scope="col">Question (lecture word in brackets)</th><th scope="col">Black</th><th scope="col">White</th><th scope="col">Reading</th></tr>' +
+      '<tr><th scope="row">People counted</th><td>' + b.n.toLocaleString("en-US") + "</td><td>" + w.n.toLocaleString("en-US") + "</td><td>the counts behind each rate</td></tr>" +
+      '<tr><th scope="row">How often were people arrested again? (base rate)</th><td>' + pct(b.base) + "</td><td>" + pct(w.base) + "</td><td>the groups differ</td></tr>" +
+      '<tr><th scope="row">How often were people flagged? (flag rate)</th><td>' + pct(b.sel) + "</td><td>" + pct(w.sel) + "</td><td>ratio " + ratio.toFixed(2) + ", flagged less often in the white group</td></tr>" +
+      '<tr><th scope="row">Of people arrested again, share correctly flagged (TPR)</th><td>' + pct(b.tpr) + "</td><td>" + pct(w.tpr) + "</td><td>not equal</td></tr>" +
+      '<tr><th scope="row">Of people NOT arrested again, share wrongly flagged (FPR)</th><td class="hl">' + pct(b.fpr) + '</td><td class="hl">' + pct(w.fpr) + "</td><td>not equal</td></tr>" +
+      '<tr><th scope="row">Of people flagged, share really arrested again (precision)</th><td>' + pct(b.ppv) + "</td><td>" + pct(w.ppv) + "</td><td>about equal</td></tr>" +
+      '<tr><th scope="row">Overall share the program got right (accuracy)</th><td>' + pct(b.acc) + "</td><td>" + pct(w.acc) + "</td><td>similar</td></tr>";
   }
 
-  /* ---------- Case 3: toy health model ---------- */
+  /* ---------- Case 3 ---------- */
   var c3label = "cost";
   function c3patients(accessLoss) {
     var P = [], k;
@@ -633,14 +723,14 @@
       var f = mine.filter(function (p) { return flagged[p.g + p.k]; });
       var sickest = mine.slice().sort(function (x, y) { return y.ill - x.ill; }).slice(0, 4);
       out[g] = { flagged: f.length, sel: f.length / 20,
-                 sickestFlagged: sickest.filter(function (p) { return flagged[p.g + p.k]; }).length,
-                 avgIll: f.length ? f.reduce(function (s, p) { return s + p.ill; }, 0) / f.length : NaN };
+                 sickestFlagged: sickest.filter(function (p) { return flagged[p.g + p.k]; }).length };
     });
     return out;
   }
   function renderToy() {
     var loss = parseInt(document.getElementById("c3-access").value, 10) / 100;
     document.getElementById("c3-pct").textContent = Math.round(loss * 100) + "%";
+    document.getElementById("c3-access").setAttribute("aria-valuetext", Math.round(loss * 100) + " percent less");
     var P = c3patients(loss), flagged = c3flag(P, c3label), S = c3summary(P, flagged);
     ["A", "B"].forEach(function (g) {
       var mine = P.filter(function (p) { return p.g === g; });
@@ -648,63 +738,58 @@
       mine.slice().sort(function (x, y) { return y.ill - x.ill; }).slice(0, 4).forEach(function (p) { sickestIds[p.k] = true; });
       var html = "";
       mine.forEach(function (p) {
-        html += '<div class="dot' + (flagged[p.g + p.k] ? " flag" : "") + (sickestIds[p.k] ? " sick" : "") + '" title="illness ' + p.ill.toFixed(2) + '"></div>';
+        html += '<div class="dot' + (flagged[p.g + p.k] ? " flag" : "") + (sickestIds[p.k] ? " sick" : "") + '" aria-hidden="true"></div>';
       });
-      document.getElementById("c3-" + g.toLowerCase()).innerHTML = html;
+      var el = document.getElementById("c3-" + g.toLowerCase());
+      el.innerHTML = html;
+      el.setAttribute("aria-label", "Group " + g + ": " + S[g].flagged + " of 20 patients get extra help. " + S[g].sickestFlagged + " of the 4 sickest get extra help.");
     });
     var hi = Math.max(S.A.sel, S.B.sel), lo = Math.min(S.A.sel, S.B.sel);
     var ratio = hi > 0 ? lo / hi : NaN;
     document.getElementById("c3-table").innerHTML =
-      "<tr><th></th><th>Group A</th><th>Group B</th></tr>" +
-      "<tr><td>Flagged for extra help (of 20)</td><td>" + S.A.flagged + "</td><td>" + S.B.flagged + "</td></tr>" +
-      "<tr><td>Sickest 4 who get flagged</td><td class='hl'>" + S.A.sickestFlagged + " of 4</td><td class='hl'>" + S.B.sickestFlagged + " of 4</td></tr>" +
-      "<tr><td>Selection rate</td><td>" + pct(S.A.sel, 0) + "</td><td>" + pct(S.B.sel, 0) + "</td></tr>" +
-      "<tr><td>Impact ratio (lowest ÷ highest)</td><td colspan='2'>" + (isNaN(ratio) ? "undefined (nobody flagged)" : ratio.toFixed(2)) + "</td></tr>";
+      "<caption>Who gets extra help</caption>" +
+      '<tr><th scope="col"></th><th scope="col">Group A</th><th scope="col">Group B</th></tr>' +
+      '<tr><th scope="row">Patients who get extra help (out of 20)</th><td>' + S.A.flagged + "</td><td>" + S.B.flagged + "</td></tr>" +
+      '<tr><th scope="row">Sickest 4 who get extra help</th><td class="hl">' + S.A.sickestFlagged + " of 4</td><td class=\"hl\">" + S.B.sickestFlagged + " of 4</td></tr>" +
+      '<tr><th scope="row">Share who get extra help</th><td>' + pct(S.A.sel, 0) + "</td><td>" + pct(S.B.sel, 0) + "</td></tr>" +
+      '<tr><th scope="row">Ratio (smaller share ÷ larger share)</th><td colspan="2">' + (isNaN(ratio) ? "undefined (nobody was picked)" : ratio.toFixed(2)) + "</td></tr>";
   }
   document.getElementById("c3-access").addEventListener("input", renderToy);
   document.querySelectorAll("#c3-label button").forEach(function (b) {
     b.addEventListener("click", function () {
       c3label = b.getAttribute("data-label");
-      document.querySelectorAll("#c3-label button").forEach(function (x) { x.classList.toggle("on", x === b); });
+      document.querySelectorAll("#c3-label button").forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
       renderToy();
     });
   });
 
-  /* ---------- Case 4: Gender Shades toy ---------- */
-  var GS_N = [0, 10, 50, 100, 250, 500];   // darker-skinned women among 1,000 test images
+  /* ---------- Case 4 ---------- */
+  var GS_N = [0, 10, 50, 100, 250, 500];
   var GS_ERR_DF = 0.347, GS_ERR_LM = 0.008;
   function renderGS() {
     var idx = parseInt(document.getElementById("c4-slider").value, 10), n = GS_N[idx];
     document.getElementById("c4-n").textContent = n;
+    document.getElementById("c4-slider").setAttribute("aria-valuetext", n + " photos");
     var errs = n * GS_ERR_DF + (1000 - n) * GS_ERR_LM;
     var html = bar("Overall accuracy", 1 - errs / 1000);
     if (n > 0) {
       var k = n * GS_ERR_DF, r = wilson(k, n);
       html += bar("Accuracy for darker-skinned women", 1 - GS_ERR_DF, "b2");
-      html += '<p>For that group, the system errs on about <strong>' + k.toFixed(k < 10 ? 1 : 0) + ' of ' + n + '</strong> images (' + pct(GS_ERR_DF) +
-              '). With only ' + n + ' images, the 95% plausible range for that error rate is <strong>' + pct(r[0], 0) + ' to ' + pct(r[1], 0) + '</strong>.</p>';
+      html += '<p>For that group the program makes about <strong>' + k.toFixed(k < 10 ? 1 : 0) + ' mistakes in ' + n + '</strong> photos (' + pct(GS_ERR_DF) +
+              '). With only ' + n + ' photos, the likely range for that error rate is <strong>' + pct(r[0], 0) + ' to ' + pct(r[1], 0) + '</strong>.</p>';
     } else {
-      html += '<p>With <strong>zero</strong> darker-skinned women in the test set, nobody can even measure the failure. The overall number looks great.</p>';
+      html += '<p>With <strong>zero</strong> darker-skinned women in the test, nobody can even measure the failure. The overall number looks great.</p>';
     }
     document.getElementById("c4-out").innerHTML = html;
   }
   document.getElementById("c4-slider").addEventListener("input", renderGS);
 
-  /* ---------- Case 5: intersectional row ---------- */
-  function renderInter() {
-    var bw = 7 / 70, wm = 55 / 150, ratio = bw / wm, r = wilson(7, 70);
-    document.getElementById("c5-inter").innerHTML =
-      '<table class="data"><tr><th>Group</th><th>Applicants</th><th>Selected</th><th>Selection rate</th><th>Impact ratio vs White men</th><th>95% plausible range for the rate</th></tr>' +
-      '<tr><td>White men</td><td>150</td><td>55</td><td>' + pct(wm) + '</td><td>1.00</td><td>(reference)</td></tr>' +
-      '<tr><td>Black women</td><td>70</td><td>7</td><td>' + pct(bw) + '</td><td class="hl">' + ratio.toFixed(2) + '</td><td>' + pct(r[0], 0) + ' to ' + pct(r[1], 0) + '</td></tr></table>';
-  }
-
   /* ---------- test hooks (harmless in a browser) ---------- */
-  window.__bias = { rates: rates, wilson: wilson, COMPAS: COMPAS, c3: function (loss, lab) {
-    var P = c3patients(loss), f = c3flag(P, lab); return c3summary(P, f); }, ROUTES: ROUTES, go: go,
+  window.__bias = { rates: rates, wilson: wilson, COMPAS: COMPAS, ROUTES: ROUTES, go: go,
+    c3: function (loss, lab) { var P = c3patients(loss), f = c3flag(P, lab); return c3summary(P, f); },
     setRoute: function (r) { route = r; renderProgress(); }, pos: function () { return pos; } };
 
-  go(0);
+  go(0, true);
 })();
 </script>
 </body>
